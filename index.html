@@ -56,7 +56,35 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      position: relative;
     }
+    .advent-header-btn { position:absolute; left:calc(100% + 5px); top:50%; transform:translateY(-50%); width:85px; }
+    .rules-header-btn.advent-header-btn:hover { transform:translateY(-50%) scale(1.08); }
+    .rules-header-btn.advent-header-btn img { width:100% !important; height:auto !important; }
+    .modal-card.advent-card { display:flex; flex-direction:column; width:min(760px, 96vw); max-width:760px; max-height:88dvh; overflow:hidden; background:linear-gradient(#f1faff,#fff); border:2px solid #b7e2f4; }
+    body:has(#modal-advent[style*="display: flex"]) #tf-music-toggle, body:has(#modal-advent[style*="display: flex"]) #tf-music-panel { visibility:hidden; }
+    .advent-heading { color:#174a70; text-align:center; margin:0 0 5px; padding:0 32px; }
+    .advent-status { text-align:center; color:#315e79; font-weight:700; margin:6px 0 12px; }
+    .advent-grid { display:grid; grid-template-columns:repeat(7,minmax(72px,1fr)); gap:8px; min-height:0; overflow:auto; overscroll-behavior:contain; }
+    .advent-scroll-hint { display:none; text-align:center; color:#52728a; font-size:.75rem; margin:0 0 8px; }
+    .advent-box { border:1px solid #b9d9e9; border-radius:10px; background:#fff; padding:5px; min-width:0; cursor:pointer; color:#174a70; font:inherit; font-weight:700; }
+    .advent-box img { display:block; width:100%; height:clamp(55px,10vw,105px); object-fit:contain; }
+    .advent-box:disabled { cursor:default; }
+    .advent-box.locked img { opacity:.45; filter:grayscale(.55); }
+    .advent-box small { display:block; font-size:.7rem; overflow-wrap:anywhere; }
+    .christmas-achievement { background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; display:flex; align-items:center; gap:12px; opacity:.5; }
+    .christmas-achievement h4 { margin:0 0 3px; font-size:1rem; color:#1e3a8a; }
+    .christmas-achievement p { margin:0 0 3px; font-size:.85rem; color:#1f2937; font-weight:bold; }
+    .christmas-achievement span { font-size:.75rem; color:#64748b; }
+    .christmas-achievement-status { margin-left:auto; font-weight:bold; color:#e74c3c; font-size:.85rem; }
+    .advent-snow { position:fixed; inset:0; z-index:200; pointer-events:none; overflow:hidden; }
+    .advent-snow span { position:absolute; top:-14px; width:var(--size); height:var(--size); border-radius:50%; background:#63c4ee; box-shadow:0 0 6px #9edfff; opacity:.95; animation:advent-snowfall var(--duration) linear infinite; animation-delay:var(--delay); left:var(--left); }
+    @keyframes advent-snowfall { to { transform:translate3d(22px,calc(100dvh + 20px),0); } }
+    @media(max-width:768px), (max-height:500px) { .advent-header-btn { width:68px; } }
+    @media(max-width:600px) { .advent-scroll-hint { display:block; } }
+    @media(max-width:480px) { .modal-card.advent-card { padding:12px; max-height:86dvh; } }
+    @media(max-width:366px) { .advent-header-btn { top:49px; transform:none; } .rules-header-btn.advent-header-btn:hover { transform:scale(1.08); } }
+    @media(prefers-reduced-motion:reduce) { .advent-snow { display:none; } }
 
     .version-tag {
       font-size: 0.9rem;
@@ -864,7 +892,7 @@
   <header>
     <div class="header-left">
       <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-        <div class="version-tag">v.1.0.2.6 BETA</div>
+        <div class="version-tag">v.1.0.2.7 BETA</div>
         <button type="button" class="img-btn" onclick="openMouseHole()" title="Mouse Hole" aria-label="Open the mouse hole" style="width:42px;height:42px;">
           <img src="https://i.postimg.cc/DzmLzdzR/hole.png" alt="Mouse Hole" style="width:42px;height:42px;object-fit:contain;">
         </button>
@@ -874,6 +902,9 @@
       </button>
       <button class="rules-header-btn" onclick="openTutorialModal()" title="How to Play">
         <img src="https://i.postimg.cc/NjwRPPmr/tutorial.png" alt="Tutorial">
+      </button>
+      <button type="button" class="rules-header-btn advent-header-btn" onclick="openAdventCalendar()" title="Advent Calendar" aria-label="Open Advent Calendar">
+        <img src="https://i.postimg.cc/pdKZwGwW/adventicon.png" alt="Advent Calendar">
       </button>
     </div>
     <a href="https://github.com/AwaKristal/the-fishing-game-beta/releases/tag/file" target="_blank" class="download-app-btn">
@@ -1005,6 +1036,18 @@
   <button id="adminBtn" class="admin-trigger-btn" onclick="openAdminPasscode()">
     <img src="https://i.postimg.cc/L6SrYVZf/admin.png" alt="Admin Panel">
   </button>
+
+  <div class="advent-snow" aria-hidden="true" id="advent-snow"></div>
+  <div id="modal-advent" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="advent-title">
+    <div class="modal-card advent-card">
+      <button type="button" class="modal-close" onclick="closeAdventCalendar()" aria-label="Close Advent Calendar">✖</button>
+      <h2 class="advent-heading" id="advent-title">Christmas Advent Calendar 2026</h2>
+      <p class="advent-status" id="advent-status" aria-live="polite"></p>
+      <p style="text-align:center;color:#52728a;font-size:.85rem;margin:0 0 12px">Open each unlocked box once from December 1–25. Days reset at 00:00 GMT+6.</p>
+      <p class="advent-scroll-hint">Swipe sideways to see all seven days.</p>
+      <div id="advent-grid" class="advent-grid" tabindex="0" aria-label="Advent calendar boxes"></div>
+    </div>
+  </div>
 
   <div id="modal-tutorial" class="modal-overlay" style="z-index:3500;">
     <div class="modal-card" style="max-width:560px;">
@@ -1728,6 +1771,7 @@
           <h3 style="margin:0;">Limited</h3>
           <select id="achievements-limited-category" onchange="switchLimitedAchievementCategory(this.value)" style="padding:8px;font-weight:bold;max-width:65%;">
             <option value="thanksgiving-2026">Thanksgiving 2026</option>
+            <option value="christmas-2026">Christmas 2026</option>
           </select>
         </div>
         <div id="achievements-limited-categories">
@@ -1735,6 +1779,30 @@
             <div id="ach-not-a-common-one" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;display:flex;align-items:center;gap:12px;opacity:.5;">
               <div><h4 style="margin:0 0 3px;font-size:1rem;color:#1e3a8a;">Not a common one</h4><p style="margin:0 0 3px;font-size:.85rem;color:#1f2937;font-weight:bold;">Didn't know fishes ate that.</p><span style="font-size:.75rem;color:#64748b;">Give a well cooked turkey to a fish.</span></div>
               <div id="ach-not-a-common-one-status" style="margin-left:auto;font-weight:bold;color:#e74c3c;font-size:.85rem;">Locked</div>
+            </div>
+          </div>
+          <div data-limited-achievement-category="christmas-2026" style="display:none;">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div id="ach-santa-arrived" class="christmas-achievement">
+                <div><h4>Santa arrived</h4><p>Did you bring my present?</p><span>Get a Santa Fish with a Candy Cane.</span></div>
+                <div id="ach-santa-arrived-status" class="christmas-achievement-status">Locked</div>
+              </div>
+              <div id="ach-starting-off" class="christmas-achievement">
+                <div><h4>Starting off</h4><p>First day.</p><span>Open your first day box.</span></div>
+                <div id="ach-starting-off-status" class="christmas-achievement-status">Locked</div>
+              </div>
+              <div id="ach-more-to-come" class="christmas-achievement">
+                <div><h4>More to come</h4><p>Going for more.</p><span>Open 7 daily boxes.</span></div>
+                <div id="ach-more-to-come-status" class="christmas-achievement-status">Locked</div>
+              </div>
+              <div id="ach-almost-there" class="christmas-achievement">
+                <div><h4>Almost there</h4><p>The end is near.</p><span>Open 14 daily boxes.</span></div>
+                <div id="ach-almost-there-status" class="christmas-achievement-status">Locked</div>
+              </div>
+              <div id="ach-season-ended" class="christmas-achievement">
+                <div><h4>Season ended</h4><p>Finally the end.</p><span>Complete the Advent Calendar.</span></div>
+                <div id="ach-season-ended-status" class="christmas-achievement-status">Locked</div>
+              </div>
             </div>
           </div>
         </div>
@@ -1862,21 +1930,19 @@
 
 
       <hr style="border:0; border-top:1px solid #cbd5e1; margin:15px 0;">
-      <h3>User Fish Food (Give / Remove) and Turkeys (Give)</h3>
+      <h3>User Fish Food (Give / Remove)</h3>
       <div id="admin-target-foods-list" style="max-height: 140px; overflow-y: auto; background: #f8fafc; padding: 8px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #cbd5e1;">
         <p style="font-size:0.8rem; color:#64748b; text-align:center; margin:10px 0;">Select a target username above to view fish food...</p>
       </div>
       <div class="form-group">
-        <label>Give Fish Food or Turkey (type the exact name)</label>
+        <label>Give Fish Food (type the exact name)</label>
         <div style="display:flex; gap:8px;">
-          <input type="text" id="adminFoodName" list="adminFoodAndTurkeyTypes" placeholder="Fish Food" autocomplete="off" style="flex:2;">
-          <datalist id="adminFoodAndTurkeyTypes"></datalist>
+          <input type="text" id="adminFoodName" list="adminFoodTypes" placeholder="Fish Food" autocomplete="off" style="flex:2;">
           <datalist id="adminFoodTypes"><option value="Fish Food"></option></datalist>
           <input type="number" id="adminFoodQty" placeholder="Feeds" value="1" min="1" autocomplete="off" style="flex:1;">
         </div>
       </div>
-      <button type="button" class="modal-action-btn" style="background:#27ae60;margin-bottom:15px" onclick="adminGiveNamedItem('food')">Give Fish Food or Turkey</button>
-      <button type="button" class="modal-action-btn" style="background:#d97706;margin-bottom:15px" onclick="adminGiveNamedItem('turkey')">Give Test Turkey</button>
+      <button type="button" class="modal-action-btn" style="background:#27ae60;margin-bottom:15px" onclick="adminGiveNamedItem('food')">Give Fish Food</button>
 
       <hr style="border:0; border-top:1px solid #cbd5e1; margin:15px 0;">
       <h3>User Cosmetics (Give / Remove)</h3>
@@ -2297,6 +2363,7 @@
       { name: "Frog", value:58, rarity: "Epic", desc: "A lively amphibian with strong hind legs, made for hopping between water and land.", img: "https://i.postimg.cc/TwhMzGf2/frog.png", creatureType: "sand" },
       { name: "Flying Fish", value:180, rarity: "Legendary", desc: "A remarkable ocean fish that launches itself above the waves and glides through the air with its wing-like fins.", img: "https://i.postimg.cc/4dnkDZsy/flying-fish.png", specialAbility: "glide" },
       { name: "Devil Fish", value:861, rarity: "Divine", desc: "A mysterious deep-sea creature with an ominous presence, rarely seen beneath the darkest waters.", img: "https://i.postimg.cc/RFq5k940/devil-fish.png" },
+      { name: "Santa Fish", value:1100, rarity: "Divine", isLimited: true, limitedCategory: "Christmas 2026", desc: "A festive visitor from the winter seas, rarely attracted by Candy Cane bait.", img: "https://i.postimg.cc/CLvGBByQ/santa-fish.png" },
       { name: "Legacy Fish", value:4500, rarity: "Legacy", isLimited: true, desc: "A mysterious fish from ancient and divine waters.", img: "https://i.postimg.cc/J79pfZXs/legacy-fish.png" },
       { name: "Goldfish Snack", value:6500, rarity: "Secret", isLimited: true, desc: "A mysterious secret snack fish, no one knows where it came from.", img: "https://i.postimg.cc/MGHNZD3K/goldfishsnack.png" }
     ];
@@ -3705,7 +3772,7 @@
       select.innerHTML = '';
 
       if (isLimitedMode) {
-        ['Legacy', 'Secret'].forEach(rarity => {
+        ['Legacy', 'Secret', 'Christmas 2026'].forEach(rarity => {
           const opt = document.createElement('option');
           opt.value = rarity;
           opt.innerText = rarity;
@@ -3728,7 +3795,9 @@
 
     function getFilteredIndexFishes() {
       const selectedRarity = document.getElementById('index-rarity-select').value;
-      return ALLOWED_FISH_TYPES.filter(f => f.rarity === selectedRarity);
+      return ALLOWED_FISH_TYPES.filter(f => isLimitedMode
+        ? f.isLimited && (f.limitedCategory || f.rarity) === selectedRarity
+        : !f.isLimited && f.rarity === selectedRarity);
     }
 
     function changeIndexFish(direction) {
@@ -3787,8 +3856,46 @@
       document.getElementById('index-counter').innerText = `${currentIndexFish + 1} / ${filteredFishes.length}`;
     }
 
-    // Full achievement-unlock notification, styled to match the game's own UI.
-    window.showAchievementUnlocked = function(name, description, objective) {
+    const CHRISTMAS_ACHIEVEMENTS = [
+      { key:'santaArrived', id:'ach-santa-arrived', name:'Santa arrived', description:'Did you bring my present?', objective:'Get a Santa Fish with a Candy Cane.' },
+      { key:'startingOff', id:'ach-starting-off', name:'Starting off', description:'First day.', objective:'Open your first day box.', boxes:1 },
+      { key:'moreToCome', id:'ach-more-to-come', name:'More to come', description:'Going for more.', objective:'Open 7 daily boxes.', boxes:7 },
+      { key:'almostThere', id:'ach-almost-there', name:'Almost there', description:'The end is near.', objective:'Open 14 daily boxes.', boxes:14 },
+      { key:'seasonEnded', id:'ach-season-ended', name:'Season ended', description:'Finally the end.', objective:'Complete the Advent Calendar.', boxes:25 }
+    ];
+
+    function adventAchievementChanges(data, claimed = data.advent2026Claimed || {}) {
+      const count = Array.from({length:25}, (_, index) => claimed[index + 1] === true).filter(Boolean).length;
+      const unlocked = CHRISTMAS_ACHIEVEMENTS.filter(achievement => achievement.boxes && count >= achievement.boxes && !(data.achievements || {})[achievement.key]);
+      const updates = {};
+      unlocked.forEach(achievement => { updates['achievements.' + achievement.key] = true; });
+      return { updates, unlocked };
+    }
+
+    async function reconcileAdventAchievements(ref) {
+      return db.runTransaction(async tx => {
+        const snap = await tx.get(ref);
+        if (!snap.exists) throw Error('Player profile not found.');
+        const data = snap.data() || {};
+        const { updates, unlocked } = adventAchievementChanges(data);
+        if (unlocked.length) tx.update(ref, updates);
+        const achievements = { ...(data.achievements || {}) };
+        unlocked.forEach(achievement => { achievements[achievement.key] = true; });
+        return { achievements, unlocked, claimed:data.advent2026Claimed || {} };
+      });
+    }
+
+    function notifyChristmasAchievements(unlocked) {
+      unlocked.forEach(achievement => window.showAchievementUnlocked(achievement.name, achievement.description, achievement.objective));
+    }
+
+    const achievementNoticeQueue = [];
+    let achievementNoticeActive = false;
+    function showNextAchievementNotice() {
+      const notice = achievementNoticeQueue.shift();
+      if (!notice) { achievementNoticeActive = false; return; }
+      if (notice.uid && (!auth.currentUser || auth.currentUser.uid !== notice.uid)) { showNextAchievementNotice(); return; }
+      achievementNoticeActive = true;
       playGameSound('achievement');
       let node=document.getElementById('achievement-unlock-notice');
       if(!node){
@@ -3798,12 +3905,18 @@
         node.innerHTML='<div style="font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#16a34a;font-weight:800;margin-bottom:5px;">Achievement Unlocked!</div><h3 data-ach-title style="margin:0 0 4px;color:#1e3a8a;font-size:1.08rem;"></h3><p data-ach-desc style="margin:0 0 5px;color:#1f2937;font-weight:700;font-size:.92rem;"></p><p data-ach-objective style="margin:0;color:#64748b;font-size:.82rem;line-height:1.4;"></p>';
         document.body.appendChild(node);
       }
-      node.querySelector('[data-ach-title]').textContent=name;
-      node.querySelector('[data-ach-desc]').textContent=description;
-      node.querySelector('[data-ach-objective]').textContent=objective;
+      node.querySelector('[data-ach-title]').textContent=notice.name;
+      node.querySelector('[data-ach-desc]').textContent=notice.description;
+      node.querySelector('[data-ach-objective]').textContent=notice.objective;
       node.style.opacity='1';node.style.transform='translateY(0)';
-      clearTimeout(window.__achievementNoticeTimer);
-      window.__achievementNoticeTimer=setTimeout(()=>{node.style.opacity='0';node.style.transform='translateY(-12px)';},6500);
+      setTimeout(() => {
+        node.style.opacity='0';node.style.transform='translateY(-12px)';
+        setTimeout(showNextAchievementNotice, 300);
+      }, 6500);
+    }
+    window.showAchievementUnlocked = function(name, description, objective) {
+      achievementNoticeQueue.push({name, description, objective, uid:auth.currentUser && auth.currentUser.uid});
+      if (!achievementNoticeActive) showNextAchievementNotice();
     };
 
     async function checkAchievements(fishesCount, tankBought = false, usedBait = false, caughtDivine = false) {
@@ -3862,11 +3975,27 @@
       if (!user) return;
 
       try {
-        const doc = await db.collection('jugadores').doc(user.uid).get();
+        const ref = db.collection('jugadores').doc(user.uid);
+        const doc = await ref.get();
         if (!auth.currentUser || auth.currentUser.uid !== user.uid) return;
         if (doc.exists) {
           const data = doc.data();
-          const achievements = data.achievements || {};
+          let achievements = data.achievements || {};
+          if (adventAchievementChanges(data).unlocked.length) {
+            const result = await reconcileAdventAchievements(ref);
+            if (!auth.currentUser || auth.currentUser.uid !== user.uid) return;
+            achievements = result.achievements;
+            notifyChristmasAchievements(result.unlocked);
+          }
+          CHRISTMAS_ACHIEVEMENTS.forEach(achievement => {
+            const unlocked = achievements[achievement.key] === true;
+            const card = document.getElementById(achievement.id);
+            const status = document.getElementById(achievement.id + '-status');
+            card.style.opacity = unlocked ? '1' : '.5';
+            card.style.borderColor = unlocked ? '#2ecc71' : '#cbd5e1';
+            status.textContent = unlocked ? 'Completed' : 'Locked';
+            status.style.color = unlocked ? '#16a34a' : '#e74c3c';
+          });
 
           const achItem1 = document.getElementById('ach-catch-first');
           const achStatus1 = document.getElementById('ach-catch-first-status');
@@ -4520,7 +4649,7 @@
         slotEl.innerHTML = `
           <div class="tank-viewport${decoration === 'Orange-chinned parakeet' ? ' has-parakeet' : ''}" style="position: relative; width: 100%; height: 100%; overflow: hidden;">
             <img src="${tank.img}" alt="${tank.name}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: 1; pointer-events: none;">
-            ${['Sandcastle','Verity','Palm','Orange-chinned parakeet'].includes(decoration) ? `<img class="aquarium-${decoration === 'Orange-chinned parakeet' ? 'parakeet' : decoration.toLowerCase()}" src="${decoration === 'Sandcastle' ? IMG.sandcastle : decoration === 'Verity' ? IMG.verity : decoration === 'Palm' ? 'https://i.postimg.cc/wjJ0TV58/palm.png' : 'https://i.postimg.cc/rF7fkb42/parakeet.png'}" alt="${decoration}" style="position:absolute; ${decoration === 'Palm' ? 'left:calc(17% - 3px);bottom:calc(28% - 10px);width:min(58px, 72%);height:auto;' : decoration === 'Orange-chinned parakeet' ? 'right:10%;top:calc(25% - min(28px, 38%));width:min(44px, 68%);height:auto;' : 'left:50%;transform:translateX(-50%);bottom:28%;width:34px;height:34px;'} object-fit:contain;object-position:center bottom;z-index:${decoration === 'Orange-chinned parakeet' ? '4' : '2'};pointer-events:none;">` : ''}
+            ${['Sandcastle','Verity','Palm','Orange-chinned parakeet','Christmas Tree','Santa Sled'].includes(decoration) ? `<img class="aquarium-${decoration === 'Orange-chinned parakeet' ? 'parakeet' : decoration.toLowerCase().replace(/\s+/g,'-')}" src="${decoration === 'Sandcastle' ? IMG.sandcastle : decoration === 'Verity' ? IMG.verity : decoration === 'Palm' ? 'https://i.postimg.cc/wjJ0TV58/palm.png' : decoration === 'Christmas Tree' ? 'https://i.postimg.cc/6pyddWwk/christmastree.png' : decoration === 'Santa Sled' ? 'https://i.postimg.cc/CxzjjhYX/santatrineo.png' : 'https://i.postimg.cc/rF7fkb42/parakeet.png'}" alt="${decoration}" style="position:absolute; ${decoration === 'Palm' || decoration === 'Christmas Tree' ? 'left:calc(17% - 3px);bottom:calc(28% - 10px);width:min(58px, 72%);height:auto;' : decoration === 'Santa Sled' ? 'left:50%;transform:translateX(-50%);bottom:48%;width:min(58px, 72%);height:auto;' : decoration === 'Orange-chinned parakeet' ? 'right:10%;top:calc(25% - min(28px, 38%));width:min(44px, 68%);height:auto;' : 'left:50%;transform:translateX(-50%);bottom:28%;width:34px;height:34px;'} object-fit:contain;object-position:center bottom;z-index:${decoration === 'Orange-chinned parakeet' || decoration === 'Santa Sled' ? '4' : '2'};pointer-events:none;">` : ''}
             <img class="swimming-fish-${shelfIndex}" src="${fishObj.img}" alt="${fishObj.name}" style="position: absolute; width: clamp(24px, 18%, 42px); max-height:38%; height:auto; object-fit: contain; z-index: 3; pointer-events: none;">
           </div>
         `;
@@ -4939,11 +5068,19 @@
         } else if (equippedBait === 'tung' && tungCubesCount > 0) {
           await playerRef.update({ miniTungCubesCount: tungCubesCount - 1, equippedBait: '' });
           castBaitType = 'tung';
+        } else if (equippedBait === 'candy' && Number(data.candyCanesCount || 0) > 0) {
+          await db.runTransaction(async tx => {
+            const snapshot = await tx.get(playerRef);
+            const current = snapshot.data() || {};
+            if (current.equippedBait !== 'candy' || Number(current.candyCanesCount || 0) < 1) throw Error('Candy Cane is no longer equipped or available.');
+            tx.update(playerRef, { candyCanesCount: Number(current.candyCanesCount) - 1, equippedBait: '', isBaitActive: false });
+          });
+          castBaitType = 'candy';
         }
         if (session !== castSession) return;
         usedBaitType = castBaitType;
         usedBaitThisCast = !!castBaitType;
-        if (castBaitType) showToast(`${castBaitType === 'worm' ? 'Worm Bait' : castBaitType === 'cube' ? 'Mini Tuna Cube' : 'Mini Tung Cube'} consumed for this cast!`);
+        if (castBaitType) showToast(`${castBaitType === 'worm' ? 'Worm Bait' : castBaitType === 'cube' ? 'Mini Tuna Cube' : castBaitType === 'candy' ? 'Candy Cane' : 'Mini Tung Cube'} consumed for this cast!`);
 
         castTimer = setTimeout(() => {
           if (session !== castSession) return;
@@ -4954,7 +5091,7 @@
           const rand = Math.random();
           let chosenPool = standardFishes;
 
-          if (usedBaitThisCast) {
+          if (usedBaitThisCast && usedBaitType !== 'candy') {
             // Rebalanced probabilities by rarity with Bait
             const roll = Math.random() * 100;
             let targetRarity = 'Common';
@@ -5110,6 +5247,7 @@
       const session = castSession;
       const caughtFish = pendingCaughtFish;
       const baitWasUsed = usedBaitThisCast;
+      const bonusSanta = success && caughtFish && usedBaitType === 'candy' && Math.random() < 0.0008;
       pendingCaughtFish = null;
       usedBaitThisCast = false;
       usedBaitType = '';
@@ -5123,18 +5261,32 @@
           const data = docSnap.data();
           const currentFishes = data.fishes || [];
 
-          await playerRef.update({
-            fishes: firebase.firestore.FieldValue.arrayUnion({ id: 'fish-' + Date.now() + '-' + Math.random().toString(36).slice(2,8), name: caughtFish.name, timestamp: new Date().toISOString() })
-          });
-          await awardPlayerXP(caughtFish.rarity === 'Divine' ? 30 : 10, 'catch', {fish:1, divine:caughtFish.rarity === 'Divine' ? 1 : 0});
+          const catches = [{ id: 'fish-' + Date.now() + '-' + Math.random().toString(36).slice(2,8), name: caughtFish.name, timestamp: new Date().toISOString() }];
+          if (bonusSanta) catches.push({ id: 'fish-' + Date.now() + '-' + Math.random().toString(36).slice(2,8), name: 'Santa Fish', timestamp: new Date().toISOString() });
+          if (bonusSanta) {
+            const unlocked = await db.runTransaction(async tx => {
+              const snap = await tx.get(playerRef);
+              if (!snap.exists) throw Error('Player profile not found.');
+              const isNew = !(snap.data().achievements || {}).santaArrived;
+              const updates = { fishes: firebase.firestore.FieldValue.arrayUnion(...catches) };
+              if (isNew) updates['achievements.santaArrived'] = true;
+              tx.update(playerRef, updates);
+              return isNew;
+            });
+            if (unlocked && auth.currentUser && auth.currentUser.uid === user.uid) notifyChristmasAchievements([CHRISTMAS_ACHIEVEMENTS[0]]);
+          } else {
+            await playerRef.update({ fishes: firebase.firestore.FieldValue.arrayUnion(...catches) });
+          }
+          await awardPlayerXP((caughtFish.rarity === 'Divine' ? 30 : 10) + (bonusSanta ? 30 : 0), 'catch', {fish:catches.length, divine:(caughtFish.rarity === 'Divine' ? 1 : 0) + (bonusSanta ? 1 : 0)});
 
           if (session === castSession) {
             triggerCaughtFishPopup(caughtFish);
             playGameSound('catch');
           }
-          showToast(`You caught a ${caughtFish.name} (${caughtFish.rarity})!`, baitWasUsed);
+          showToast(bonusSanta ? `You caught a ${caughtFish.name} (${caughtFish.rarity}) and a bonus Santa Fish!` : `You caught a ${caughtFish.name} (${caughtFish.rarity})!`, baitWasUsed);
+          if (bonusSanta && session === castSession) setTimeout(() => triggerCaughtFishPopup(ALLOWED_FISH_TYPES.find(f => f.name === 'Santa Fish')), 2900);
           updateGameHUD();
-          checkAchievements(currentFishes.length + 1, false, baitWasUsed, caughtFish.rarity === 'Divine');
+          checkAchievements(currentFishes.length + catches.length, false, baitWasUsed, caughtFish.rarity === 'Divine' || !!bonusSanta);
         } catch (err) {
           showToast("Error saving catch: " + err.message);
         }
@@ -6855,18 +7007,8 @@
   const stage = p => { const n = Number(p) || 0; if (n <= 0) return 'Raw'; if (n <= 45) return 'Slightly Cooked'; if (n <= 60) return 'Well Cooked'; if (n <= 85) return 'Overcooked'; return 'Burnt'; };
   const turkeySides = turkey => ({ side1: Number(turkey.side1 ?? turkey.percent) || 0, side2: Number(turkey.side2) || 0 });
   const turkeyIsWellCooked = (side1, side2) => stage(side1) === 'Well Cooked' && stage(side2) === 'Well Cooked';
-  const TURKEY_START = Date.UTC(2026, 10, 26, 6);
-  const TURKEY_END = Date.UTC(2026, 10, 27, 6);
-  const TURKEY_IMAGES = {
-    'Raw': 'https://i.postimg.cc/02GBFPcp/turkeydefault.png',
-    'Slightly Cooked': 'https://i.postimg.cc/xTG4hnt3/turkey-sightly.png',
-    'Well Cooked': 'https://i.postimg.cc/7Y1WdwmS/turkey-cooked.png',
-    'Overcooked': 'https://i.postimg.cc/ncKPgp0K/turkey-overcooked.png',
-    'Burnt': 'https://i.postimg.cc/c47b20XR/turkey-burnt.png'
-  };
-  const turkeyEventActive = () => Date.now() >= TURKEY_START && Date.now() < TURKEY_END;
   window.isWellCookedTurkey = turkey => {
-    if (!turkey || (turkey.testOnly !== true && Date.now() >= TURKEY_END)) return false;
+    if (!turkey) return false;
     const sides = turkeySides(turkey);
     return turkeyIsWellCooked(sides.side1, sides.side2);
   };
@@ -6925,14 +7067,13 @@
       <div id="modal-grill-station" class="rebuild-modal"><div class="rebuild-card">
         <button class="rebuild-btn red" style="float:right" onclick="closeGrillStation()">Close</button><h2>Grill Station</h2>
         <div id="grill-fish-stage" style="background:#f8fafc;border:1px solid #cbd5e1"><img src="${IMG.grillTop}" alt="Grill top" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none"><img id="grill-fish-image" class="grill-fish" style="display:none" ondblclick="flipGrillFish()"></div>
-        <p id="grill-status" style="font-size:.9rem;color:#475569">Add a fish or turkey to begin.</p>
+        <p id="grill-status" style="font-size:.9rem;color:#475569">Add a fish to begin.</p>
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
           <button id="btn-open-grill-picker" class="rebuild-btn" onclick="openGrillFishPicker()">Add</button>
-          <button id="buy-event-turkey" class="rebuild-btn" style="display:none" onclick="buyTurkey()">Buy Turkey for 250</button>
           <button id="btn-flip-grill-fish" class="rebuild-btn" style="background:#d97706" onclick="flipGrillFish()">Flip</button>
           <button class="rebuild-btn alt" onclick="finishGrilling()">Finish Cooking</button>
         </div>
-        <div id="grill-fish-picker" style="display:none;margin-top:10px"><h3>Select a fish or turkey</h3><div id="grill-fish-options" class="rebuild-grid"></div></div>
+        <div id="grill-fish-picker" style="display:none;margin-top:10px"><h3>Select a fish</h3><div id="grill-fish-options" class="rebuild-grid"></div></div>
       </div></div>
       <div id="modal-equip-bait" class="rebuild-modal"><div class="rebuild-card"><button class="rebuild-btn red" style="float:right" onclick="closeRebuildModal('modal-equip-bait')">Close</button><h2>Baits</h2><div id="bait-options" class="rebuild-grid"></div></div></div>
       <div id="modal-make-offer" class="rebuild-modal"><div class="rebuild-card" style="max-width:560px">
@@ -7140,14 +7281,14 @@
   // Bait selection and consumption: only one Equip Bait control, both bait types persist.
   async function openBaitSelector(){
     try{const d=(await playerRef().get()).data()||{};const active=d.equippedBait||(d.isBaitActive?'worm':'');
-      const available=[['worm','Worm Bait',d.wormBaitsCount||0,'https://i.postimg.cc/KYgqH6Sn/worm-bait.png'],['cube','Mini Tuna Cube',d.miniTunaCubesCount||0,IMG.tunaCube],['tung','Mini Tung Cube',d.miniTungCubesCount||0,IMG.miniTungCube]].filter(([,n,q])=>Number(q)>0);
+      const available=[['worm','Worm Bait',d.wormBaitsCount||0,'https://i.postimg.cc/KYgqH6Sn/worm-bait.png'],['cube','Mini Tuna Cube',d.miniTunaCubesCount||0,IMG.tunaCube],['tung','Mini Tung Cube',d.miniTungCubesCount||0,IMG.miniTungCube],['candy','Candy Cane',d.candyCanesCount||0,'https://i.postimg.cc/4N8677Cq/candy-cane.png']].filter(([,n,q])=>Number(q)>0);
        document.getElementById('bait-options').innerHTML=available.map(([id,n,q,img])=>`<div class="rebuild-item"><img src="${img}"><strong>${esc(n)}</strong><p>${esc(BAIT_DESCRIPTIONS[n])}</p><p>Owned: ${q}</p><p>${active===id?'Equipped':''}</p><button class="rebuild-btn" ${active===id?'disabled style="opacity:.65;cursor:default"':''} onclick="equipBaitType('${id}')">${active===id?'Equipped':'Equip'}</button>${active===id?'<button class="rebuild-btn alt" onclick="unequipBait()">Unequip</button>':''}</div>`).join('')||'<p>You do not own any bait yet.</p>';
       document.getElementById('modal-equip-bait').style.display='flex';
     }catch(e){showToast(e.message);}
   }
   async function equipBaitType(type){
-    try{const ref=playerRef();await db.runTransaction(async tx=>{const s=await tx.get(ref);const d=s.data()||{};const q=type==='worm'?(d.wormBaitsCount||0):type==='cube'?(d.miniTunaCubesCount||0):type==='tung'?(d.miniTungCubesCount||0):0;if(q<=0)throw Error('You do not own this bait.');tx.update(ref,{equippedBait:type,isBaitActive:type==='worm'});});
-      showToast(type==='worm'?'Worm Bait equipped.':type==='tung'?'Mini Tung Cube equipped.':'Mini Tuna Cube equipped.');openBaitSelector();loadBackpackData();
+    try{const ref=playerRef();await db.runTransaction(async tx=>{const s=await tx.get(ref);const d=s.data()||{};const q=type==='worm'?(d.wormBaitsCount||0):type==='cube'?(d.miniTunaCubesCount||0):type==='tung'?(d.miniTungCubesCount||0):type==='candy'?(d.candyCanesCount||0):0;if(q<=0)throw Error('You do not own this bait.');tx.update(ref,{equippedBait:type,isBaitActive:type==='worm'});});
+      showToast(type==='worm'?'Worm Bait equipped.':type==='tung'?'Mini Tung Cube equipped.':type==='candy'?'Candy Cane equipped.':'Mini Tuna Cube equipped.');openBaitSelector();loadBackpackData();
     }catch(e){showToast(e.message);}
   }
   async function unequipBait(){
@@ -7164,99 +7305,32 @@
   }
   window.openBaitSelector=openBaitSelector;window.equipBaitType=equipBaitType;window.unequipBait=unequipBait;
 
-  let grillOwnerUid = '', turkeyExpiryHandled = false, turkeyExpiryAttempt = 0;
-
-  function updateTurkeyButton() {
-    const button = document.getElementById('buy-event-turkey');
-    if (button) button.style.display = turkeyEventActive() ? 'inline-block' : 'none';
-  }
-
-  async function cleanupTurkeyInventory() {
-    if (Date.now() < TURKEY_END || !auth.currentUser || !auth.currentUser.emailVerified || accountSetupInProgress) return;
-    const uid = auth.currentUser.uid;
-      const ref = db.collection('jugadores').doc(uid);
-    await db.runTransaction(async tx => {
-      const snap = await tx.get(ref);
-      if (!snap.exists) return;
-      const data = snap.data() || {};
-      // This per-player marker makes this player's cutoff cleanup idempotent.
-      if (data.turkeyEventCleanup2026 === true) return;
-      const updates = { turkeyEventCleanup2026: true };
-      const turkeyInventory = Array.isArray(data.turkeys) ? data.turkeys : [];
-      const testTurkeys = turkeyInventory.filter(turkey => turkey && turkey.testOnly === true);
-      if (turkeyInventory.length) updates.turkeys = testTurkeys;
-
-      // A turkey still on the grill is removed at the cutoff as well.
-      const saved = data.grillState;
-      if (saved && saved.kind === 'turkey') updates.grillState = null;
-      if (Object.keys(updates).length) tx.update(ref, updates);
-    });
-    if (auth.currentUser && auth.currentUser.uid === uid && grillOwnerUid === uid && grillState && grillState.kind === 'turkey') {
-      grillState = null;
-      renderGrillState();
-    }
-  }
-
-  async function buyTurkey() {
-    if (!turkeyEventActive()) { updateTurkeyButton(); showToast('The turkey event is not active.'); return; }
-    try {
-      const ref = playerRef(), id = db.collection('jugadores').doc().id;
-      const reserved = await db.runTransaction(async tx => {
-        const snap = await tx.get(ref);
-        if (!snap.exists) throw Error('Player profile not found.');
-        const data = snap.data() || {};
-        if (!turkeyEventActive()) throw Error('The turkey event has ended.');
-        if (!data.grillOwned) throw Error('Buy a Grill first.');
-        if ((Number(data.coins) || 0) < 250) throw Error('Not enough Coins. You need 250.');
-        // Purchase adds a raw turkey to Fish Foods; it must never occupy the grill automatically.
-        const turkeys = Array.isArray(data.turkeys) ? [...data.turkeys] : [];
-        turkeys.push({ id, side1: 0, side2: 0 });
-        tx.update(ref, { coins: Number(data.coins) - 250, turkeys });
-        return { id };
-      });
-      showToast('Bought 1 Raw Turkey for 250 Coins!');
-      playGameSound('buy');
-      updateGameHUD();
-      loadBackpackData();
-    } catch (err) { showToast('Purchase failed: ' + err.message); }
-  }
-
-  async function addTurkeyToGrill(id) {
-    if (grillState) { showToast('Finish the current item first.'); return; }
-    try {
-      const ref = playerRef();
-      await db.runTransaction(async tx => {
-        const snap = await tx.get(ref);
-        if (!snap.exists) throw Error('Player profile not found.');
-        const data = snap.data() || {};
-        if (data.grillState) throw Error('The Grill is already occupied.');
-        const turkeys = [...(data.turkeys || [])];
-        const index = turkeys.findIndex(turkey => turkey.id === id);
-        if (index < 0) throw Error('Turkey is no longer available.');
-        const selectedTurkey = turkeys[index];
-        const isTestTurkey = selectedTurkey.testOnly === true;
-        if (!isTestTurkey && Date.now() >= TURKEY_END) throw Error('The turkey event has ended.');
-        const sides = turkeySides(selectedTurkey);
-        turkeys.splice(index, 1);
-        const updates = { turkeys };
-        updates.grillState = { kind: 'turkey', testOnly: isTestTurkey, fish: { id, name: 'Turkey' }, ...sides, activeSide: 1, zone: 'hot', posX: 35, posY: 38, updatedAt: Date.now() };
-        tx.update(ref, updates);
-      });
-      grillState = (await ref.get()).data().grillState;
-      setGrillPickerOpen(false);
-      renderGrillState();
-      playGameSound('cook');
-    } catch (err) { showToast('Could not add turkey: ' + err.message); }
-  }
+  let grillOwnerUid = '';
 
   async function openGrillStation(){
     try {
-      await cleanupTurkeyInventory();
-      const d=(await playerRef().get()).data()||{};if(!d.grillOwned)throw Error('Buy the Grill in the Shop first (2500 Coins).');
-      grillOwnerUid=auth.currentUser.uid;grillState=d.grillState||null;updateTurkeyButton();setGrillPickerOpen(false);renderGrillState();document.getElementById('modal-grill-station').style.display='flex';startGrillTicker();
+      const ref=playerRef(), uid=auth.currentUser.uid;
+      const generatedId=db.collection('jugadores').doc().id;
+      await db.runTransaction(async tx=>{
+        const snap=await tx.get(ref);
+        if(!snap.exists)throw Error('Player profile not found.');
+        const d=snap.data()||{}, saved=d.grillState;
+        if(saved&&saved.kind==='turkey'){
+          if(d.turkeys != null && !Array.isArray(d.turkeys))throw Error('Turkey inventory could not be restored.');
+          const turkeys=Array.isArray(d.turkeys)?[...d.turkeys]:[];
+          const id=(saved.fish&&saved.fish.id) ?? saved.id ?? generatedId;
+          turkeys.push({id,...turkeySides(saved),...(saved.testOnly !== undefined ? {testOnly:saved.testOnly} : {})});
+          tx.update(ref,{turkeys,grillState:null});
+          return null;
+        }
+        return saved||null;
+      });
+      const d=(await ref.get()).data()||{};if(!d.grillOwned)throw Error('Buy the Grill in the Shop first (2500 Coins).');
+      if(!auth.currentUser||auth.currentUser.uid!==uid)throw Error('Account changed. Reopen the Grill.');
+      if(d.grillState&&d.grillState.kind==='turkey')throw Error('The Grill changed in another session. Reopen it to refresh.');
+      grillOwnerUid=uid;grillState=d.grillState||null;setGrillPickerOpen(false);renderGrillState();document.getElementById('modal-grill-station').style.display='flex';startGrillTicker();
     }catch(e){showToast(e.message);}
   }
-  window.buyTurkey=buyTurkey;window.addTurkeyToGrill=addTurkeyToGrill;
   function getCookedFilter(pct){
     const p=Math.max(0,Math.min(100,Number(pct)||0));
     if(p<=0)return 'none';
@@ -7269,11 +7343,11 @@
     const img=document.getElementById('grill-fish-image'),status=document.getElementById('grill-status');
     document.getElementById('btn-open-grill-picker').disabled=!!grillState;
     if(grillState)setGrillPickerOpen(false);
-    if(!grillState){img.style.display='none';img.style.filter='none';img.style.transform='scaleX(1)';status.textContent='Add a fish or turkey to begin. Food cooks at 1% per second on the grill.';return;}
+    if(!grillState){img.style.display='none';img.style.filter='none';img.style.transform='scaleX(1)';status.textContent='Add a fish to begin. Food cooks at 1% per second on the grill.';return;}
     const f=ALLOWED_FISH_TYPES.find(x=>x.name===grillState.fish.name);
     const activePct=grillState.activeSide===1?grillState.side1:grillState.side2;
-    img.src=grillState.kind==='turkey'?TURKEY_IMAGES[stage(activePct)]:(f?f.img:'');
-    img.alt=grillState.kind==='turkey'?`${stage(activePct)} Turkey`:grillState.fish.name;
+    img.src=f?f.img:'';
+    img.alt=grillState.fish.name;
     img.style.display='block';
     if(!window.__isDraggingGrillFish){
       const leftPos=typeof grillState.posX==='number'?grillState.posX:(grillState.zone==='rest'?70:35);
@@ -7281,11 +7355,9 @@
       img.style.left=leftPos+'%';
       img.style.top=topPos+'%';
     }
-    img.style.filter=grillState.kind==='turkey'?'none':getCookedFilter(activePct);
+    img.style.filter=getCookedFilter(activePct);
     img.style.transform=grillState.activeSide===2?'scaleX(-1) scaleY(-1)':'scaleX(1) scaleY(1)';
-    status.textContent=grillState.kind==='turkey'
-      ? `Turkey — Side 1: ${grillState.side1}% (${stage(grillState.side1)}), Side 2: ${grillState.side2}% (${stage(grillState.side2)}). Cooking: Side ${grillState.activeSide} (${grillState.zone==='rest'?'Resting':'On Fire'}).`
-      : `${grillState.fish.name} — Side 1: ${grillState.side1}% (${stage(grillState.side1)}), Side 2: ${grillState.side2}% (${stage(grillState.side2)}). Cooking: ${grillState.activeSide===1?'Side 1':'Side 2'} (${grillState.zone==='rest'?'Resting':'On Fire'}).`;
+    status.textContent=`${grillState.fish.name} — Side 1: ${grillState.side1}% (${stage(grillState.side1)}), Side 2: ${grillState.side2}% (${stage(grillState.side2)}). Cooking: ${grillState.activeSide===1?'Side 1':'Side 2'} (${grillState.zone==='rest'?'Resting':'On Fire'}).`;
   }
   function setGrillPickerOpen(open){
     const picker=document.getElementById('grill-fish-picker');
@@ -7320,18 +7392,7 @@
       const badge=ck?`<span style="display:block;font-size:0.7rem;color:#b45309;">${esc(s1)} ${ck.side1}% / ${esc(s2)} ${ck.side2}%</span>`:'<span style="display:block;font-size:0.7rem;color:#64748b;">Raw (0%)</span>';
       return `<div class="rebuild-item"><img src="${m.img}" style="filter:${getCookedFilter(avgPct)}"><strong>${esc(f.name)}</strong>${badge}<button class="rebuild-btn" onclick="addFishToGrill('${esc(f.id||'')}','${esc(f.name)}','${esc(f.timestamp||'')}',${i})">Select</button></div>`;
     }).join('');
-    const grillTurkeys = (d.turkeys || []).filter(turkey => turkey && (turkey.testOnly === true || Date.now() < TURKEY_END));
-    const turkeyCards=grillTurkeys.map(turkey => {
-      const sides=turkeySides(turkey), first=stage(sides.side1), second=stage(sides.side2);
-      const label=first===second?`${first} Turkey`:'Turkey';
-      const testTag=turkey.testOnly===true?' <small style="color:#d97706">(TEST)</small>':'';
-      return `<div class="rebuild-item"><img src="${TURKEY_IMAGES[stage(Math.max(sides.side1,sides.side2))]}" alt="${esc(label)}"><strong>${esc(label)}${testTag}</strong><p>Side 1: ${sides.side1}% (${first}) / Side 2: ${sides.side2}% (${second})</p><button class="rebuild-btn" data-turkey-id="${esc(turkey.id)}">Select</button></div>`;
-    }).join('');
-    // Only show the empty-state notice when neither eligible fish nor grillable turkeys exist.
-    c.innerHTML = fishCards + turkeyCards + (!fishCards && !turkeyCards
-      ? '<p style="grid-column:1/-1;text-align:center;margin:12px 0;color:#64748b;">No eligible fish. Legacy, Secret and limited fish are protected.</p>'
-      : '');
-    c.querySelectorAll('[data-turkey-id]').forEach(button=>button.addEventListener('click',()=>addTurkeyToGrill(button.dataset.turkeyId)));
+    c.innerHTML = fishCards || '<p style="grid-column:1/-1;text-align:center;margin:12px 0;color:#64748b;">No eligible fish. Legacy, Secret and limited fish are protected.</p>';
     if(!grillState && document.getElementById('modal-grill-station').style.display==='flex')setGrillPickerOpen(true);
   }
   async function addFishToGrill(fishId,fishName,fishTimestamp,fallbackIndex){
@@ -7340,70 +7401,26 @@
       grillState=(await ref.get()).data().grillState;setGrillPickerOpen(false);renderGrillState();playGameSound('cook');loadBackpackData();
     }catch(e){showToast('Could not add fish: '+e.message);}
   }
-  function startGrillTicker(){if(grillTimer)clearInterval(grillTimer);grillTimer=setInterval(()=>{if(!grillState||grillState.zone!=='hot'||(grillState.kind==='turkey'&&!grillState.testOnly&&Date.now()>=TURKEY_END))return;const key=grillState.activeSide===1?'side1':'side2';if(grillState[key]>=100)return;grillState[key]=Math.min(100,grillState[key]+1);renderGrillState();},1000);if(grillSaveTimer)clearInterval(grillSaveTimer);grillSaveTimer=setInterval(saveGrillState,5000);}
+  function startGrillTicker(){if(grillTimer)clearInterval(grillTimer);grillTimer=setInterval(()=>{if(!grillState||grillState.zone!=='hot')return;const key=grillState.activeSide===1?'side1':'side2';if(grillState[key]>=100)return;grillState[key]=Math.min(100,grillState[key]+1);renderGrillState();},1000);if(grillSaveTimer)clearInterval(grillSaveTimer);grillSaveTimer=setInterval(saveGrillState,5000);}
   async function saveGrillState(){
     if(!auth.currentUser||auth.currentUser.uid!==grillOwnerUid||!grillState)return;
     try {
-      if(grillState.kind==='turkey') {
-        if(Date.now()>=TURKEY_END&&!grillState.testOnly){await cleanupTurkeyInventory();return;}
-        const ref=playerRef(), current={...grillState};
-        const sides=await db.runTransaction(async tx=>{
-          const snap=await tx.get(ref);
-          const saved=snap.exists?(snap.data()||{}).grillState:null;
-          if(!saved||saved.kind!=='turkey'||saved.fish.id!==current.fish.id||(Date.now()>=TURKEY_END&&!saved.testOnly))return null;
-          current.side1=Math.max(Number(saved.side1)||0,Number(current.side1)||0);
-          current.side2=Math.max(Number(saved.side2)||0,Number(current.side2)||0);
-          tx.update(ref,{grillState:current});
-          return {side1:current.side1,side2:current.side2};
-        });
-        if(grillState&&grillState.kind==='turkey'&&grillState.fish.id===current.fish.id){
-          if(sides){
-            grillState.side1=Math.max(grillState.side1,sides.side1);
-            grillState.side2=Math.max(grillState.side2,sides.side2);
-          } else {
-            grillState=null;showToast('The Grill changed in another session. Reopen it to refresh.');
-          }
-          renderGrillState();
-        }
-      } else {
-        const ref=playerRef(), current={...grillState};
-        const saved=await db.runTransaction(async tx=>{
-          const snap=await tx.get(ref);
-          const existing=snap.exists?(snap.data()||{}).grillState:null;
-          if(!existing||existing.kind==='turkey'||(existing.fish||{}).id!==current.fish.id)return false;
-          tx.update(ref,{grillState:current});
-          return true;
-        });
-        if(!saved&&grillState&&grillState.fish.id===current.fish.id){
-          grillState=null;renderGrillState();showToast('The Grill changed in another session. Reopen it to refresh.');
-        }
+      const ref=playerRef(), current={...grillState};
+      const saved=await db.runTransaction(async tx=>{
+        const snap=await tx.get(ref);
+        const existing=snap.exists?(snap.data()||{}).grillState:null;
+        if(!existing||existing.kind==='turkey'||(existing.fish||{}).id!==current.fish.id)return false;
+        tx.update(ref,{grillState:current});
+        return true;
+      });
+      if(!saved&&grillState&&grillState.fish.id===current.fish.id){
+        grillState=null;renderGrillState();showToast('The Grill changed in another session. Reopen it to refresh.');
       }
     } catch(e){console.error('Grill save failed',e);}
   }
   function toggleGrillZone(){if(!grillState)return;grillState.zone=grillState.zone==='hot'?'rest':'hot';renderGrillState();if(grillState.zone==='hot')playGameSound('cook');saveGrillState();}
-  function flipGrillFish(){if(!grillState){showToast('Add a fish or turkey to the grill first.');return;}grillState.activeSide=grillState.activeSide===1?2:1;const nextPct=grillState[grillState.activeSide===1?'side1':'side2'];if(grillState.zone==='rest'&&nextPct<99){grillState.zone='hot';}renderGrillState();playGameSound('flip');saveGrillState();showToast(`Flipped to Side ${grillState.activeSide}!`);}
-  async function finishTurkey() {
-    const current={...grillState};
-    try {
-      const ref=playerRef();
-      let result='';
-      await db.runTransaction(async tx=>{
-        const snap=await tx.get(ref);
-        if(!snap.exists)throw Error('Player profile missing.');
-        const data=snap.data()||{}, saved=data.grillState;
-        if(!saved||saved.kind!=='turkey'||saved.fish.id!==current.fish.id)throw Error('Turkey is no longer on the Grill.');
-        const sides={side1:Math.max(Number(current.side1)||0,Number(saved.side1)||0),side2:Math.max(Number(current.side2)||0,Number(saved.side2)||0)};
-        const updates={grillState:null};
-        if(Date.now()<TURKEY_END || current.testOnly === true || saved.testOnly === true) {
-          updates.turkeys=[...(data.turkeys||[]),{id:current.fish.id,...sides,...((current.testOnly===true||saved.testOnly===true)?{testOnly:true}:{})}];
-          result=turkeyIsWellCooked(sides.side1,sides.side2)?'Well Cooked Turkey is ready to feed your fish.':'Turkey returned to Grill > Add.';
-        } else result='The turkey event ended and the turkey was removed.';
-        tx.update(ref,updates);
-      });
-      grillState=null;setGrillPickerOpen(false);renderGrillState();showToast(result);playGameSound('ding');loadBackpackData();
-    } catch(err) {showToast('Could not finish cooking: '+err.message);}
-  }
-  async function finishGrilling(){if(!grillState)return;if(grillState.kind==='turkey')return finishTurkey();try{
+  function flipGrillFish(){if(!grillState){showToast('Add a fish to the grill first.');return;}grillState.activeSide=grillState.activeSide===1?2:1;const nextPct=grillState[grillState.activeSide===1?'side1':'side2'];if(grillState.zone==='rest'&&nextPct<99){grillState.zone='hot';}renderGrillState();playGameSound('flip');saveGrillState();showToast(`Flipped to Side ${grillState.activeSide}!`);}
+  async function finishGrilling(){if(!grillState)return;try{
     const side1=Number(grillState.side1)||0,side2=Number(grillState.side2)||0;
     const done={...grillState.fish,cooking:{side1,side2,stage1:stage(side1),stage2:stage(side2),cookedAt:Date.now()}};
     const earnsDing=side1>=100&&side2>=100;
@@ -7423,17 +7440,6 @@
   }catch(e){showToast('Could not finish cooking: '+e.message);}}
   async function closeGrillStation(){setGrillPickerOpen(false);await saveGrillState();if(grillTimer)clearInterval(grillTimer);if(grillSaveTimer)clearInterval(grillSaveTimer);grillTimer=grillSaveTimer=null;closeRebuildModal('modal-grill-station');}
   window.openGrillStation=openGrillStation;window.openGrillFishPicker=openGrillFishPicker;window.setGrillPickerOpen=setGrillPickerOpen;window.addFishToGrill=addFishToGrill;window.toggleGrillZone=toggleGrillZone;window.flipGrillFish=flipGrillFish;window.finishGrilling=finishGrilling;window.closeGrillStation=closeGrillStation;
-  auth.onAuthStateChanged(() => { turkeyExpiryHandled=false; turkeyExpiryAttempt=0; });
-  setInterval(() => {
-    updateTurkeyButton();
-    const user=auth.currentUser, at=Date.now();
-    if(at<TURKEY_END||!user||!user.emailVerified||accountSetupInProgress||turkeyExpiryHandled||at-turkeyExpiryAttempt<30000)return;
-    turkeyExpiryAttempt=at;
-    cleanupTurkeyInventory().then(()=>{
-      if(auth.currentUser&&auth.currentUser.uid===user.uid)turkeyExpiryHandled=true;
-    }).catch(err=>console.error('Could not expire turkeys',err));
-  },1000);
-
   // Bob trade uses exact two-side stages, a persistent 10-minute timestamp and one-time claim.
   let bobCountdownInterval=null;
   async function openBobTrade(){try{const d=(await playerRef().get()).data()||{};const t=d.bobTrade;const status=document.getElementById('bob-trade-status');if(bobCountdownInterval)clearInterval(bobCountdownInterval);const update=()=>{if(!t){status.textContent='No trade in progress. Cook a Bluefin Tuna and give it to Bob!';return;}if(t.claimed){status.textContent='Give a Well Cooked Bluefin Tuna for a Mini Tuna Cube.';return;}const remain=Math.max(0,600000-(Date.now()-t.startedAt));if(remain<=0){status.textContent='🎁 Your Mini Tuna Cube is ready to claim!';return;}const mm=Math.floor(remain/60000),ss=Math.floor((remain%60000)/1000);status.textContent=`⏳ Bob is preparing your Mini Tuna Cube: ${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')} remaining`;};update();if(t&&!t.claimed)bobCountdownInterval=setInterval(update,1000);document.getElementById('modal-bob-trade').style.display='flex';}catch(e){showToast(e.message);}}
@@ -7443,17 +7449,20 @@
 
   // Cosmetic inventory and aquarium placement.
   // Register future Mini Tank-compatible cosmetics here; placement and the achievement share this catalog.
-  const TANK_PLACEABLE_COSMETICS = { Sandcastle: IMG.sandcastle, Verity: IMG.verity, Palm: 'https://i.postimg.cc/wjJ0TV58/palm.png', 'Orange-chinned parakeet': 'https://i.postimg.cc/rF7fkb42/parakeet.png' };
+  const TANK_PLACEABLE_COSMETICS = { Sandcastle: IMG.sandcastle, Verity: IMG.verity, Palm: 'https://i.postimg.cc/wjJ0TV58/palm.png', 'Orange-chinned parakeet': 'https://i.postimg.cc/rF7fkb42/parakeet.png', 'Christmas Tree': 'https://i.postimg.cc/6pyddWwk/christmastree.png', 'Santa Sled': 'https://i.postimg.cc/CxzjjhYX/santatrineo.png' };
   const COSMETIC_DESCRIPTIONS = {
     Sandcastle: 'A tiny sandy castle that brings a seaside adventure to your fish’s home.',
     Verity: 'A charming decoration that adds a little personality to your aquarium.',
     Palm: 'A tropical palm that brings a breezy island atmosphere to your tank.',
-    'Orange-chinned parakeet': 'A colorful little visitor that perches on the outside of your aquarium glass.'
+    'Orange-chinned parakeet': 'A colorful little visitor that perches on the outside of your aquarium glass.',
+    'Christmas Tree': 'A festive tree that brings Christmas cheer to your aquarium.',
+    'Santa Sled': 'A festive sled floating above the sand in your aquarium.'
   };
   const BAIT_DESCRIPTIONS = {
     'Worm Bait': 'A classic wriggly lure that lowers common catches and boosts rarer fish.',
     'Mini Tuna Cube': 'A bite-sized tuna cube prepared by Bob to lure fish on your next cast.',
-    'Mini Tung Cube': 'Its just a Mini Tuna Cub- wait... What is this?.'
+    'Mini Tung Cube': 'Its just a Mini Tuna Cub- wait... What is this?',
+    'Candy Cane': 'A festive bait with a 0.08% chance to catch a bonus Santa Fish without changing ordinary catches.'
   };
   const isTankPlaceableCosmetic = name => Object.prototype.hasOwnProperty.call(TANK_PLACEABLE_COSMETICS, name);
   async function openTanksInventory(){
@@ -7482,7 +7491,6 @@
   async function openCosmeticsInventory(){try{const d=(await playerRef().get()).data()||{},inv=d.cosmeticsInventory||{};const cMap=d.aquariumCosmeticsMap||{};const html=Object.keys(TANK_PLACEABLE_COSMETICS).map(name=>{const n=Number(inv[name])||0,placedCount=Object.values(cMap).flat().filter(x=>x===name).length,img=TANK_PLACEABLE_COSMETICS[name];if(n<=0&&placedCount===0)return '';return `<div class="rebuild-item"><img src="${esc(img)}" alt="${esc(name)}"><strong>${esc(name)}</strong><p>${esc(COSMETIC_DESCRIPTIONS[name])}</p><p>In bag: ${n} | Placed: ${placedCount}</p></div>`;}).join('');document.getElementById('cosmetic-inventory').innerHTML=html||'<p>You do not own any cosmetics yet.</p>';document.getElementById('modal-cosmetics').style.display='flex';}catch(e){showToast(e.message);}}
   async function openFishFoodsInventory(){
     try{
-      await cleanupTurkeyInventory();
       const snapshot=await playerRef().get();
       if(!snapshot.exists)throw Error('Player profile not found.');
       const data=snapshot.data()||{}, counts=window.getAvailableFishFoodCounts(data);
@@ -8736,6 +8744,11 @@
   const CLIPPY_IMG='https://i.postimg.cc/DzFvDR2r/clippy.png';
   const WORKSHOP_BG='https://i.postimg.cc/BQPyV3mn/clippy-workshop.png';
   const ROCKY_IMG='https://i.postimg.cc/CLntQ0cL/Tanque-piedroso.png';
+  const workshopRecipes=[
+    {name:'Rocky Tank',img:ROCKY_IMG,desc:'Crafting exchange',cost:'100 Pearls + 1 Mini Tank',pearls:100,minutes:10},
+    {name:'Candy Cane',img:'https://i.postimg.cc/4N8677Cq/candy-cane.png',desc:'A festive bait for your next fishing trip.',cost:'50 Pearls + 1 Worm Bait',pearls:50,minutes:5},
+    {name:'Christmas Ball',img:'https://i.postimg.cc/wB5cBW9J/christmasball.png',desc:'Festive fish food that restores up to 35% happiness.',cost:'250 Pearls + 1 unplaced Flag Fish',pearls:250,minutes:5}
+  ];
   const $=id=>document.getElementById(id);
   let clippyStep=0, clippyUnlocked=false, workshopPage=0, chosenTankType='mini', clippyClickHandler=null;
   const clippyLines=[
@@ -8848,54 +8861,83 @@
     }catch(e){showToast(e.message);}
   };
   window.closeClippyWorkshop=()=>{$('clippy-workshop-modal').style.display='none';if(workshopCountdownTimer){clearInterval(workshopCountdownTimer);workshopCountdownTimer=null;}};
-  let workshopCountdownTimer=null;
+  let workshopCountdownTimer=null, workshopData=null;
   function formatWorkshopTime(ms){const sec=Math.max(0,Math.ceil(ms/1000));return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;}
   function renderClippyShop(d){
+    workshopData=d;
     $('clippy-workshop-pearls').textContent=Number(d.pearls||0);
-    const pending=d.rockyTankCrafting||null, readyAt=pending?Number(pending.readyAt||0):0;
-    const remaining=pending?Math.max(0,readyAt-Date.now()):0;
-    $('clippy-workshop-items').innerHTML=`<div class="clippy-shop-item"><img src="${ROCKY_IMG}" alt="Rocky Tank" onerror="this.onerror=null;this.src='https://i.postimg.cc/CLntQ0cL/Tanque-piedroso.png'"><div class="details"><strong style="font-size:1.05rem">Rocky Tank</strong><p style="margin:6px 0;color:#64748b">Crafting exchange</p><p style="margin:6px 0">100 Pearls + 1 Mini Tank</p>${pending?`<div class="clippy-countdown" id="rocky-craft-status">${remaining>0?'Ready in '+formatWorkshopTime(remaining):'Your Rocky Tank is ready!'}</div><button onclick="claimRockyTank()" ${remaining>0?'disabled style="opacity:.55;cursor:not-allowed"':''}>Claim Rocky Tank</button>`:`<button onclick="craftRockyTank()">Craft Rocky Tank (10 minutes)</button>`}</div></div>`;
-    $('clippy-page-label').textContent='Page 1 / 1';
-    if(workshopCountdownTimer)clearInterval(workshopCountdownTimer);
-    if(pending){workshopCountdownTimer=setInterval(()=>{const left=Math.max(0,readyAt-Date.now()),el=$('rocky-craft-status');if(el)el.textContent=left>0?'Ready in '+formatWorkshopTime(left):'Your Rocky Tank is ready!';const b=$('clippy-workshop-items').querySelector('button');if(b){b.disabled=left>0;b.style.opacity=left>0?'.55':'1';b.style.cursor=left>0?'not-allowed':'pointer';}if(left<=0&&workshopCountdownTimer){clearInterval(workshopCountdownTimer);workshopCountdownTimer=null;}},1000);}
+    const recipe=workshopRecipes[workshopPage],pending=d.rockyTankCrafting||null;
+    const isCurrent=!!pending&&pending.item===recipe.name,readyAt=isCurrent?Number(pending.readyAt||0):0;
+    const remaining=isCurrent?Math.max(0,readyAt-Date.now()):0;
+    const disabled='disabled style="opacity:.55;cursor:not-allowed"';
+    $('clippy-workshop-items').innerHTML=`<div class="clippy-shop-item"><img src="${recipe.img}" alt="${recipe.name}"><div class="details"><strong style="font-size:1.05rem">${recipe.name}</strong><p style="margin:6px 0;color:#64748b">${recipe.desc}</p><p style="margin:6px 0">${recipe.cost}</p>${isCurrent?`<div class="clippy-countdown" id="rocky-craft-status">${remaining>0?'Ready in '+formatWorkshopTime(remaining):'Your '+recipe.name+' is ready!'}</div><button id="clippy-claim-button" onclick="claimClippyItem(${workshopPage})" ${remaining>0?disabled:''}>Claim ${recipe.name}</button>`:pending?`<div class="clippy-countdown">Another item is being crafted. Visit its page to claim it.</div><button ${disabled}>Craft ${recipe.name}</button>`:`<button onclick="craftClippyItem(${workshopPage})">Craft ${recipe.name} (${recipe.minutes} minutes)</button>`}</div></div>`;
+    $('clippy-page-label').textContent=`Page ${workshopPage+1} / ${workshopRecipes.length}`;
+    if(workshopCountdownTimer){clearInterval(workshopCountdownTimer);workshopCountdownTimer=null;}
+    if(isCurrent&&remaining>0){workshopCountdownTimer=setInterval(()=>{const left=Math.max(0,readyAt-Date.now()),el=$('rocky-craft-status'),b=$('clippy-claim-button');if(el)el.textContent=left>0?'Ready in '+formatWorkshopTime(left):'Your '+recipe.name+' is ready!';if(b){b.disabled=left>0;b.style.opacity=left>0?'.55':'1';b.style.cursor=left>0?'not-allowed':'pointer';}if(left<=0&&workshopCountdownTimer){clearInterval(workshopCountdownTimer);workshopCountdownTimer=null;}},1000);}
   }
-  window.openClippyWorkshop=async function(){try{const d=await getData();if(!d.clippyWorkshopUnlocked&&Number(d.pearls||0)<250&&!d.rockyTankCrafting){clippyUnlocked=false;clippyWorkshopClick();return;}clippyUnlocked=true;workshopPage=0;renderClippyShop(d);$('clippy-workshop-modal').style.display='flex';}catch(e){showToast(e.message);}};
-  window.changeClippyPage=()=>{workshopPage=0;};
-  window.craftRockyTank=async function(){
+  window.openClippyWorkshop=async function(){try{const d=await getData();if(!d.clippyWorkshopUnlocked&&Number(d.pearls||0)<250&&!d.rockyTankCrafting){clippyUnlocked=false;clippyWorkshopClick();return;}clippyUnlocked=true;const current=workshopRecipes.findIndex(r=>r.name===(d.rockyTankCrafting||{}).item);workshopPage=current<0?0:current;renderClippyShop(d);$('clippy-workshop-modal').style.display='flex';}catch(e){showToast(e.message);}};
+  window.changeClippyPage=delta=>{workshopPage=(workshopPage+delta+workshopRecipes.length)%workshopRecipes.length;if(workshopData)renderClippyShop(workshopData);};
+  window.craftClippyItem=async function(index){
+    const recipe=workshopRecipes[index];if(!recipe)return;
     try{
-      const ref=playerDoc();
+      const ref=playerDoc(),uid=auth.currentUser.uid;
+      const listings=recipe.name==='Christmas Ball'?await db.collection('marketListings').where('sellerUid','==',uid).get():null;
+      const listingRefs=listings?listings.docs.map(doc=>doc.ref):[];
       await db.runTransaction(async tx=>{
         const snap=await tx.get(ref);if(!snap.exists)throw Error('Player profile not found.');
         const d=snap.data()||{};
         if(d.rockyTankCrafting)throw Error('You already have an item being crafted.');
-        if(Number(d.pearls||0)<100)throw Error('You need 100 Pearls.');
-        if(Number(d.miniTanksCount||0)<1)throw Error('You need 1 Mini Tank.');
-        const startedAt=Date.now();
-        tx.update(ref,{pearls:Number(d.pearls||0)-100,miniTanksCount:Number(d.miniTanksCount||0)-1,rockyTankCrafting:{item:'Rocky Tank',startedAt,readyAt:startedAt+600000}});
+        if(Number(d.pearls||0)<recipe.pearls)throw Error(`You need ${recipe.pearls} Pearls.`);
+        const updates={pearls:Number(d.pearls||0)-recipe.pearls};
+        if(recipe.name==='Rocky Tank'){
+          if(Number(d.miniTanksCount||0)<1)throw Error('You need 1 Mini Tank.');
+          updates.miniTanksCount=Number(d.miniTanksCount)-1;
+        }else if(recipe.name==='Candy Cane'){
+          if(Number(d.wormBaitsCount||0)<1)throw Error('You need 1 Worm Bait.');
+          updates.wormBaitsCount=Number(d.wormBaitsCount)-1;
+        }else{
+          const reserved=new Set();let legacyReserved=0;
+          const currentListings=await Promise.all(listingRefs.map(listingRef=>tx.get(listingRef)));
+          currentListings.forEach(doc=>{if(!doc.exists)return;const x=doc.data();if(x.sellerUid!==uid)return;if(x.fishId)reserved.add(x.fishId);(x.fishData||[]).forEach(f=>{if(f.id)reserved.add(f.id);});(x.bundleItems||[]).forEach(b=>(b.fishData||[]).forEach(f=>{if(f.id)reserved.add(f.id);}));if(x.fishName==='Flag Fish'&&!x.fishId&&!x.fishData&&!x.bundleItems)legacyReserved+=Math.max(1,Number(x.quantity)||1);});
+          const fs=[...(d.fishes||[])];
+          const available=getUnplacedFishes(d,fs).filter(f=>f.name==='Flag Fish'&&!(f.id&&reserved.has(f.id))&&!(f.id&&d.grillState?.fish?.id===f.id));
+          const fish=available[legacyReserved];
+          if(!fish)throw Error('You need 1 available, unplaced Flag Fish.');
+          fs.splice(fs.indexOf(fish),1);updates.fishes=fs;
+        }
+        const startedAt=Date.now();updates.rockyTankCrafting={item:recipe.name,startedAt,readyAt:startedAt+recipe.minutes*60000};
+        updates.totalXP=firebase.firestore.FieldValue.increment(12);
+        tx.update(ref,updates);
       });
-      await awardPlayerXP(12,'clippy-craft');
-      showToast('Crafting started! Come back in 10 minutes to claim your Rocky Tank.');
+      showToast(`Crafting started! Come back in ${recipe.minutes} minutes to claim your ${recipe.name}.`);
       playGameSound('buy');
       renderClippyShop(await getData());loadBackpackData();
-    }catch(e){showToast('Could not start crafting: '+e.message);}
+    }catch(e){showToast('Could not start crafting: '+e.message);try{renderClippyShop(await getData());}catch(refreshError){console.warn(refreshError);}}
   };
-  window.claimRockyTank=async function(){
+  window.claimClippyItem=async function(index){
+    const recipe=workshopRecipes[index];if(!recipe)return;
     try{
       const ref=playerDoc();let unlocked=false;
       await db.runTransaction(async tx=>{
         const snap=await tx.get(ref);if(!snap.exists)throw Error('Player profile not found.');
         const d=snap.data()||{},pending=d.rockyTankCrafting;
-        if(!pending||pending.item!=='Rocky Tank')throw Error('There is no Rocky Tank waiting to be claimed.');
-        if(Date.now()<Number(pending.readyAt||0))throw Error('Your Rocky Tank is still being crafted.');
+        if(!pending||pending.item!==recipe.name)throw Error(`There is no ${recipe.name} waiting to be claimed.`);
+        if(Date.now()<Number(pending.readyAt||0))throw Error(`Your ${recipe.name} is still being crafted.`);
         const achievements={...(d.achievements||{})};unlocked=!achievements.clippyExchange;achievements.clippyExchange=true;
-        tx.update(ref,{rockyTanksCount:Number(d.rockyTanksCount||0)+1,rockyTankCrafting:firebase.firestore.FieldValue.delete(),achievements});
+        const updates={rockyTankCrafting:firebase.firestore.FieldValue.delete(),achievements};
+        if(recipe.name==='Rocky Tank')updates.rockyTanksCount=Number(d.rockyTanksCount||0)+1;
+        else if(recipe.name==='Candy Cane')updates.candyCanesCount=Number(d.candyCanesCount||0)+1;
+        else{const foods=window.getFishFoodCounts(d);foods['Christmas Ball']=(Number(foods['Christmas Ball'])||0)+1;updates.fishTools=foods;updates.fishFoodCount=Object.values(foods).reduce((sum,n)=>sum+(Number(n)||0),0);}
+        tx.update(ref,updates);
       });
-      showToast('Rocky Tank claimed!');
+      showToast(`${recipe.name} claimed!`);
       playGameSound('chest');
       if(unlocked&&window.showAchievementUnlocked)window.showAchievementUnlocked('I give, I get',"Ok, but don't scam me.",'Successfully made an exchange with Clippy.');
       renderClippyShop(await getData());loadBackpackData();
-    }catch(e){showToast('Could not claim Rocky Tank: '+e.message);}
+    }catch(e){showToast(`Could not claim ${recipe.name}: `+e.message);try{renderClippyShop(await getData());}catch(refreshError){console.warn(refreshError);}}
   };
+  window.craftRockyTank=()=>window.craftClippyItem(0);
+  window.claimRockyTank=()=>window.claimClippyItem(0);
   // Successful fishing may award a chest containing 50–100 Pearls.
   window.awardPearlChest=async function(usedBait=false){const chestChance=usedBait?0.0005:0.003;if(Math.random()>=chestChance)return;const amount=50+Math.floor(Math.random()*51);try{await playerDoc().update({pearls:firebase.firestore.FieldValue.increment(amount),totalPearlsEarned:firebase.firestore.FieldValue.increment(amount)});await awardPlayerXP(5,'pearl-chest');playGameSound('chest');const n=document.createElement('div');n.style.cssText='position:fixed;inset:0;z-index:13000;display:flex;align-items:center;justify-content:center;background:#0008;padding:15px';n.innerHTML=`<div style="background:white;border:3px solid #d6a84f;border-radius:18px;padding:22px;text-align:center;max-width:320px"><img src="${CHEST_IMG}" style="width:150px;height:130px;object-fit:contain"><h2 style="color:#8b5e16;margin:5px">Pearl Chest!</h2><p>You found <strong>⚪ ${amount} Pearls</strong>!</p><button style="background:#2563eb;color:white;border:0;border-radius:8px;padding:10px 24px" id="pearl-chest-close">Awesome!</button></div>`;document.body.appendChild(n);n.querySelector('#pearl-chest-close').onclick=()=>n.remove();}catch(e){console.error('Pearl chest award failed',e);}};
   // Add chest award to the existing successful catch handler without replacing fishing logic.
@@ -9297,6 +9339,14 @@
       usesPerPack: 3,
       happiness: 35,
       desc: 'A fresh snack brought from the bottom.'
+    },
+    {
+      id: 'christmas-ball',
+      name: 'Christmas Ball',
+      img: 'https://i.postimg.cc/wB5cBW9J/christmasball.png',
+      usesPerPack: 1,
+      happiness: 35,
+      desc: 'A festive fish food that restores up to 35% happiness when eaten.'
     },
     {
       id: 'well-cooked-turkey',
@@ -10460,7 +10510,7 @@
   function spawnFallingFood(viewport, image, opts) {
     opts = opts || {};
     const bounds = feedingBounds(viewport, image);
-    const singlePortion = opts.foodName === 'Tiny Cheese' || opts.foodName === 'Well Cooked Turkey';
+    const singlePortion = opts.foodName === 'Tiny Cheese' || opts.foodName === 'Well Cooked Turkey' || opts.foodName === 'Christmas Ball';
     const portion = {
       img: opts.target ? image : null,
       vp: viewport,
@@ -10979,20 +11029,10 @@
     });
   }
 
-  const adminTurkeyStages = {
-    'Raw Turkey': 0,
-    'Slightly Cooked Turkey': 25,
-    'Overcooked Turkey': 70,
-    'Burnt Turkey': 90
-  };
-
   function initAdminFood() {
     const foodNames = FISH_FOOD_TYPES.map(def => def.name);
     const foodList = $('adminFoodTypes');
-    const adminList = $('adminFoodAndTurkeyTypes');
     if (foodList) foodList.innerHTML = foodNames.map(name => `<option value="${esc(name)}"></option>`).join('');
-    if (adminList) adminList.innerHTML = [...foodNames, ...Object.keys(adminTurkeyStages)]
-      .map(name => `<option value="${esc(name)}"></option>`).join('');
   }
 
   function renderAdminFishFoodList(data) {
@@ -11052,33 +11092,12 @@
 
   const originalAdminGiveNamedItem = window.adminGiveNamedItem;
   window.adminGiveNamedItem = async function (kind) {
-    if (kind !== 'food' && kind !== 'turkey') {
+    if (kind !== 'food') {
       return typeof originalAdminGiveNamedItem === 'function'
         ? originalAdminGiveNamedItem.apply(this, arguments)
         : undefined;
     }
     try {
-      if (kind === 'turkey') {
-        if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) throw new Error('Admin only.');
-        const username = ($('adminTargetUsername') && $('adminTargetUsername').value.trim()) || '';
-        const quantity = Number(($('adminFoodQty') && $('adminFoodQty').value) || '1');
-        if (!username) throw new Error('Select a target username first.');
-        if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 100) throw new Error('Enter a whole number between 1 and 100.');
-        const uid = await getUidByUsername(username);
-        if (!uid) throw new Error('Player not found.');
-        const ref = db.collection('jugadores').doc(uid);
-        const testTurkeys = Array.from({length:quantity},()=>({id:db.collection('jugadores').doc().id,side1:0,side2:0,testOnly:true}));
-        await db.runTransaction(async tx=>{
-          const snap=await tx.get(ref);
-          if(!snap.exists)throw new Error('Player profile not found.');
-          const data=snap.data()||{};
-          tx.update(ref,{turkeys:[...(data.turkeys||[]),...testTurkeys]});
-        });
-        showToast(`Gave ${quantity} Raw Test Turkey${quantity===1?'':'s'} to ${username}.`);
-        if(window.playGameSound)playGameSound('buy');
-        if(typeof loadTargetUserInventoryForAdmin==='function')loadTargetUserInventoryForAdmin();
-        return;
-      }
       if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) throw new Error('Admin only.');
       const username = ($('adminTargetUsername') && $('adminTargetUsername').value.trim()) || '';
       const typedName = ($('adminFoodName') && $('adminFoodName').value.trim()) || '';
@@ -11086,31 +11105,19 @@
       if (!username || !typedName) throw new Error('Enter the target username and the exact item name.');
       if (!Number.isSafeInteger(quantity) || quantity < 1) throw new Error('Enter a whole number (1 or more).');
       const def = findFood(typedName);
-      const turkeyName = Object.keys(adminTurkeyStages).find(name => name.toLowerCase() === typedName.toLowerCase());
-      if (!def && !turkeyName) throw new Error('Unknown fish food or turkey. Use the exact name shown in the list.');
-      if (turkeyName && quantity > 100) throw new Error('Give at most 100 turkeys at a time.');
+      if (!def) throw new Error('Unknown fish food. Use the exact name shown in the list.');
       const uid = await getUidByUsername(username);
       if (!uid) throw new Error('Player not found.');
       const ref = db.collection('jugadores').doc(uid);
-      const turkeys = turkeyName ? Array.from({ length: quantity }, () => ({
-        id: db.collection('jugadores').doc().id,
-        side1: adminTurkeyStages[turkeyName],
-        side2: adminTurkeyStages[turkeyName]
-      })) : [];
       await db.runTransaction(async tx => {
         const snap = await tx.get(ref);
         if (!snap.exists) throw new Error('Player profile not found.');
         const data = snap.data() || {};
-        if (turkeyName) {
-          if (Date.now() >= Date.UTC(2026, 10, 27, 6)) throw new Error('The turkey event has ended. Turkeys are grill-only items.');
-          tx.update(ref, { turkeys: [...(data.turkeys || []), ...turkeys] });
-        } else {
-          const tools = foodCountsFromDoc(data);
-          tools[def.name] = num(tools[def.name]) + quantity;
-          tx.update(ref, { fishTools: tools, fishFoodCount: totalFood(tools) });
-        }
+        const tools = foodCountsFromDoc(data);
+        tools[def.name] = num(tools[def.name]) + quantity;
+        tx.update(ref, { fishTools: tools, fishFoodCount: totalFood(tools) });
       });
-      showToast(`Gave ${quantity} ${turkeyName || def.name} to ${username}.`);
+      showToast(`Gave ${quantity} ${def.name} to ${username}.`);
       if (window.playGameSound) playGameSound('buy');
       if ($('adminFoodName')) $('adminFoodName').value = '';
       if (typeof loadTargetUserInventoryForAdmin === 'function') loadTargetUserInventoryForAdmin();
@@ -11427,6 +11434,12 @@
       const limitedStatus=document.getElementById('ach-not-a-common-one-status');
       limitedCard.style.opacity='.5';limitedCard.style.borderColor='#cbd5e1';
       limitedStatus.textContent='Locked';limitedStatus.style.color='#e74c3c';
+      CHRISTMAS_ACHIEVEMENTS.forEach(achievement => {
+        const card = document.getElementById(achievement.id);
+        const status = document.getElementById(achievement.id + '-status');
+        card.style.opacity = '.5'; card.style.borderColor = '#cbd5e1';
+        status.textContent = 'Locked'; status.style.color = '#e74c3c';
+      });
       list.querySelectorAll(':scope > div').forEach(card => {
         card.style.opacity = '.5'; card.style.borderColor = '#cbd5e1';
         const status = card.querySelector('[id$="-status"], [id^="status-"]');
@@ -11516,6 +11529,154 @@
     if (playIsOpen()) scheduleBird();
     else { clearTimeout(birdTimer); removeBird(); }
   }).observe(screen, { attributes:true, attributeFilter:['style'] });
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  const offset = 6 * 60 * 60 * 1000;
+  const start = Date.UTC(2026, 11, 1) - offset;
+  const end = Date.UTC(2026, 11, 26) - offset;
+  const dayImages = [
+    'https://i.postimg.cc/Dy7tBsbX/day1.png', 'https://i.postimg.cc/L6mrNfZq/day2.png', 'https://i.postimg.cc/HsTfB57r/day3.png', 'https://i.postimg.cc/kX7kf8tB/day4.png', 'https://i.postimg.cc/vHGp396T/day5.png',
+    'https://i.postimg.cc/029LcmJy/day6.png', 'https://i.postimg.cc/wT9S0JsT/day7.png', 'https://i.postimg.cc/zXq90WRD/day8.png', 'https://i.postimg.cc/tC9L2PVq/day9.png', 'https://i.postimg.cc/28CP2vBr/day10.png',
+    'https://i.postimg.cc/KvmdJLgF/day11.png', 'https://i.postimg.cc/15yLJ6Ny/day12.png', 'https://i.postimg.cc/4NXrBthg/day13.png', 'https://i.postimg.cc/hPKHpx7q/day14.png', 'https://i.postimg.cc/GhbZqYsn/day15.png',
+    'https://i.postimg.cc/029LcmJR/day16.png', 'https://i.postimg.cc/dtJz4dZg/day17.png', 'https://i.postimg.cc/VLz3DM0p/day18.png', 'https://i.postimg.cc/ZY8G8j0J/day19.png', 'https://i.postimg.cc/3J3Pnp06/day20.png',
+    'https://i.postimg.cc/66rkrzTt/day21.png', 'https://i.postimg.cc/wxXCXF3Y/day22.png', 'https://i.postimg.cc/RC7k7Gq9/day23.png', 'https://i.postimg.cc/c1RpRT6q/day24.png', 'https://i.postimg.cc/CMG3GJ53/day25.png'
+  ];
+  const rewards = [
+    ['coins',50], ['wormBaitsCount',2], ['pearls',50], ['candyCanesCount',1], ['miniTunaCubesCount',1],
+    ['food',1], ['cosmetic','Christmas Tree'], ['coins',250], ['pearls',75], ['candyCanesCount',2],
+    ['wormBaitsCount',3], ['food',1], ['coins',400], ['miniTunaCubesCount',2], ['pearls',100],
+    ['candyCanesCount',2], ['food',2], ['coins',500], ['wormBaitsCount',4], ['pearls',150],
+    ['miniTunaCubesCount',2], ['food',2], ['candyCanesCount',3], ['pearls',250], ['cosmetic','Santa Sled']
+  ];
+  const labels = { coins:'Coins', wormBaitsCount:'Worm Bait', pearls:'Pearls', candyCanesCount:'Candy Cane', miniTunaCubesCount:'Mini Tuna Cube', food:'Christmas Ball' };
+  const modal = document.getElementById('modal-advent');
+  const grid = document.getElementById('advent-grid');
+  const status = document.getElementById('advent-status');
+  let claimed = {}, timer = null, lastDay = null, busy = false;
+
+  function dayAt(now) {
+    if (now < start) return 0;
+    if (now >= end) return 26;
+    return Math.floor((now - start) / 86400000) + 1;
+  }
+  function rewardLabel(reward) {
+    return reward[0] === 'cosmetic' ? reward[1] : `${reward[1]} ${labels[reward[0]]}`;
+  }
+  function render() {
+    const day = dayAt(Date.now());
+    grid.replaceChildren();
+    rewards.forEach((reward, index) => {
+      const number = index + 1, opened = !!claimed[number];
+      const locked = day < number || day > 25;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'advent-box' + (locked && !opened ? ' locked' : '');
+      button.disabled = opened || locked || busy;
+      button.setAttribute('aria-label', `Day ${number}: ${rewardLabel(reward)}${opened ? ', opened' : locked ? ', locked' : ', open box'}`);
+      const image = document.createElement('img');
+      image.src = opened ? 'https://i.postimg.cc/QxjR05WW/openadvent.png' : dayImages[index];
+      image.alt = '';
+      const title = document.createElement('span');
+      title.textContent = `Day ${number}`;
+      const label = document.createElement('small');
+      label.textContent = opened ? `${rewardLabel(reward)} · Opened` : rewardLabel(reward);
+      button.append(image, title, label);
+      button.addEventListener('click', () => claim(number));
+      grid.appendChild(button);
+    });
+  }
+  function updateClock() {
+    if (modal.style.display !== 'flex') { clearInterval(timer); timer = null; return; }
+    const now = Date.now(), day = dayAt(now);
+    if (day !== lastDay) { lastDay = day; render(); }
+    if (day > 25) { status.textContent = 'The Christmas 2026 Advent Calendar has ended.'; return; }
+    const next = day === 0 ? start : start + day * 86400000;
+    const seconds = Math.max(0, Math.ceil((next - now) / 1000));
+    const hours = String(Math.floor(seconds / 3600)).padStart(2, '0');
+    const minutes = String(Math.floor(seconds % 3600 / 60)).padStart(2, '0');
+    const remaining = `${hours}:${minutes}:${String(seconds % 60).padStart(2, '0')}`;
+    status.textContent = day === 0 ? `Starts in ${remaining} · GMT+6` : `Day ${day} · ${day === 25 ? 'Event ends' : 'Next day'} in ${remaining} · GMT+6`;
+  }
+  async function claim(day) {
+    if (busy) return;
+    const user = auth.currentUser;
+    if (!user || !user.emailVerified || accountSetupInProgress) { showToast('Verify your email and log in first.'); return; }
+    busy = true; render();
+    try {
+      const ref = db.collection('jugadores').doc(user.uid);
+      const unlocked = await db.runTransaction(async tx => {
+        const snap = await tx.get(ref);
+        if (!snap.exists) throw Error('Player profile not found.');
+        const data = snap.data() || {}, currentDay = dayAt(Date.now());
+        const previous = data.advent2026Claimed || {};
+        if (currentDay < day || currentDay > 25) throw Error('This box is not available today.');
+        if (previous[day]) throw Error('This box has already been opened.');
+        const reward = rewards[day - 1];
+        const nextClaimed = { ...previous, [day]: true };
+        const progress = adventAchievementChanges(data, nextClaimed);
+        const updates = { advent2026Claimed: nextClaimed, ...progress.updates };
+        if (reward[0] === 'cosmetic') {
+          const inventory = { ...(data.cosmeticsInventory || {}) };
+          inventory[reward[1]] = (Number(inventory[reward[1]]) || 0) + 1;
+          updates.cosmeticsInventory = inventory;
+        } else if (reward[0] === 'food') {
+          const foods = window.getFishFoodCounts(data);
+          foods['Christmas Ball'] = (Number(foods['Christmas Ball']) || 0) + reward[1];
+          updates.fishTools = foods;
+          updates.fishFoodCount = Object.values(foods).reduce((sum, count) => sum + (Number(count) || 0), 0);
+        } else {
+          updates[reward[0]] = (Number(data[reward[0]]) || 0) + reward[1];
+          if (reward[0] === 'pearls') updates.totalPearlsEarned = (Number(data.totalPearlsEarned) || 0) + reward[1];
+        }
+        tx.update(ref, updates);
+        return progress.unlocked;
+      });
+      if (auth.currentUser && auth.currentUser.uid === user.uid) {
+        claimed[day] = true;
+        notifyChristmasAchievements(unlocked);
+        showToast(`Day ${day}: You received ${rewardLabel(rewards[day - 1])}!`);
+        playGameSound('chest');
+        loadBackpackData(); updateGameHUD();
+      }
+    } catch (error) { showToast('Could not open box: ' + error.message); }
+    finally { busy = false; render(); }
+  }
+  window.openAdventCalendar = async function () {
+    const user = auth.currentUser;
+    if (!user || !user.emailVerified || accountSetupInProgress) { showToast('Verify your email and log in first.'); openModal('modal-account'); return; }
+    openModal('modal-advent');
+    if (modal.style.display !== 'flex') return;
+    grid.textContent = 'Loading calendar…';
+    try {
+      const ref = db.collection('jugadores').doc(user.uid);
+      const snap = await ref.get();
+      if (!auth.currentUser || auth.currentUser.uid !== user.uid || modal.style.display !== 'flex') return;
+      if (!snap.exists) throw Error('Player profile not found.');
+      const data = snap.data() || {};
+      claimed = { ...(data.advent2026Claimed || {}) };
+      if (adventAchievementChanges(data).unlocked.length) {
+        const result = await reconcileAdventAchievements(ref);
+        if (!auth.currentUser || auth.currentUser.uid !== user.uid || modal.style.display !== 'flex') return;
+        claimed = { ...result.claimed };
+        notifyChristmasAchievements(result.unlocked);
+      }
+      lastDay = null;
+      clearInterval(timer); updateClock(); timer = setInterval(updateClock, 1000);
+    } catch (error) { grid.textContent = 'Could not load the calendar.'; showToast(error.message); }
+  };
+  window.closeAdventCalendar = function () { modal.style.display = 'none'; clearInterval(timer); timer = null; };
+  const snow = document.getElementById('advent-snow');
+  for (let i = 0; i < 64; i++) {
+    const flake = document.createElement('span');
+    flake.style.setProperty('--left', `${(i * 37) % 100}%`);
+    flake.style.setProperty('--size', `${4 + i % 5}px`);
+    flake.style.setProperty('--duration', `${8 + i % 9}s`);
+    flake.style.setProperty('--delay', `${-i * .7}s`);
+    snow.appendChild(flake);
+  }
 })();
 </script>
 </body>
