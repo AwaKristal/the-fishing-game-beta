@@ -892,7 +892,7 @@
   <header>
     <div class="header-left">
       <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-        <div class="version-tag">v.1.0.2.7 BETA</div>
+        <div class="version-tag">v.1.0.2.7</div>
         <button type="button" class="img-btn" onclick="openMouseHole()" title="Mouse Hole" aria-label="Open the mouse hole" style="width:42px;height:42px;">
           <img src="https://i.postimg.cc/DzmLzdzR/hole.png" alt="Mouse Hole" style="width:42px;height:42px;object-fit:contain;">
         </button>
@@ -1043,7 +1043,7 @@
       <button type="button" class="modal-close" onclick="closeAdventCalendar()" aria-label="Close Advent Calendar">✖</button>
       <h2 class="advent-heading" id="advent-title">Christmas Advent Calendar 2026</h2>
       <p class="advent-status" id="advent-status" aria-live="polite"></p>
-      <p style="text-align:center;color:#52728a;font-size:.85rem;margin:0 0 12px">Open each unlocked box once from December 1–25. Days reset at 00:00 GMT+6.</p>
+      <p style="text-align:center;color:#52728a;font-size:.85rem;margin:0 0 12px">Open each box only on its own day, from December 1–25. Days reset at 00:00 GMT+6.</p>
       <p class="advent-scroll-hint">Swipe sideways to see all seven days.</p>
       <div id="advent-grid" class="advent-grid" tabindex="0" aria-label="Advent calendar boxes"></div>
     </div>
@@ -11555,34 +11555,57 @@
   const modal = document.getElementById('modal-advent');
   const grid = document.getElementById('advent-grid');
   const status = document.getElementById('advent-status');
-  let claimed = {}, timer = null, lastDay = null, busy = false;
+  let claimed = {}, timer = null, lastDay = null, busy = false, serverClock = null, calendarLoad = 0;
 
   function dayAt(now) {
     if (now < start) return 0;
     if (now >= end) return 26;
     return Math.floor((now - start) / 86400000) + 1;
   }
+  function serverNow(clock = serverClock) {
+    return clock.time + Math.max(0, performance.now() - clock.measured);
+  }
+  async function syncServerClock(ref) {
+    if (!navigator.onLine) throw Error('Connect to the internet to check the server time.');
+    const started = performance.now();
+    let timeout;
+    try {
+      const snap = await Promise.race([
+        (async () => {
+          await ref.update({ advent2026ServerTime: firebase.firestore.FieldValue.serverTimestamp() });
+          return ref.get({ source:'server' });
+        })(),
+        new Promise((_, reject) => { timeout = setTimeout(() => reject(Error('Could not reach Firebase to check the server time.')), 12000); })
+      ]);
+      if (!snap.exists) throw Error('Player profile not found.');
+      const stamp = (snap.data() || {}).advent2026ServerTime;
+      if (!snap.metadata || snap.metadata.fromCache || snap.metadata.hasPendingWrites || !stamp || typeof stamp.toMillis !== 'function') throw Error('Could not verify the Firebase server time.');
+      const time = stamp.toMillis(), measured = performance.now();
+      if (!Number.isFinite(time)) throw Error('Could not verify the Firebase server time.');
+      return { snap, clock:{ time, measured, uncertainty:Math.max(0, measured - started) } };
+    } finally { clearTimeout(timeout); }
+  }
   function rewardLabel(reward) {
     return reward[0] === 'cosmetic' ? reward[1] : `${reward[1]} ${labels[reward[0]]}`;
   }
   function render() {
-    const day = dayAt(Date.now());
+    const day = serverClock ? dayAt(serverNow()) : 0;
     grid.replaceChildren();
     rewards.forEach((reward, index) => {
       const number = index + 1, opened = !!claimed[number];
-      const locked = day < number || day > 25;
+      const expired = day > number, locked = day !== number;
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'advent-box' + (locked && !opened ? ' locked' : '');
       button.disabled = opened || locked || busy;
-      button.setAttribute('aria-label', `Day ${number}: ${rewardLabel(reward)}${opened ? ', opened' : locked ? ', locked' : ', open box'}`);
+      button.setAttribute('aria-label', `Day ${number}: ${rewardLabel(reward)}${opened ? ', opened' : expired ? ', expired' : locked ? ', locked' : ', open box'}`);
       const image = document.createElement('img');
       image.src = opened ? 'https://i.postimg.cc/QxjR05WW/openadvent.png' : dayImages[index];
       image.alt = '';
       const title = document.createElement('span');
       title.textContent = `Day ${number}`;
       const label = document.createElement('small');
-      label.textContent = opened ? `${rewardLabel(reward)} · Opened` : rewardLabel(reward);
+      label.textContent = opened ? `${rewardLabel(reward)} · Opened` : expired ? `${rewardLabel(reward)} · Expired` : rewardLabel(reward);
       button.append(image, title, label);
       button.addEventListener('click', () => claim(number));
       grid.appendChild(button);
@@ -11590,7 +11613,8 @@
   }
   function updateClock() {
     if (modal.style.display !== 'flex') { clearInterval(timer); timer = null; return; }
-    const now = Date.now(), day = dayAt(now);
+    if (!serverClock) return;
+    const now = serverNow(), day = dayAt(now);
     if (day !== lastDay) { lastDay = day; render(); }
     if (day > 25) { status.textContent = 'The Christmas 2026 Advent Calendar has ended.'; return; }
     const next = day === 0 ? start : start + day * 86400000;
@@ -11605,14 +11629,20 @@
     const user = auth.currentUser;
     if (!user || !user.emailVerified || accountSetupInProgress) { showToast('Verify your email and log in first.'); return; }
     busy = true; render();
+    const load = calendarLoad;
     try {
       const ref = db.collection('jugadores').doc(user.uid);
+      const synced = await syncServerClock(ref);
+      if (!auth.currentUser || auth.currentUser.uid !== user.uid) throw Error('Session changed. Please try again.');
+      if (load === calendarLoad) serverClock = synced.clock;
       const unlocked = await db.runTransaction(async tx => {
         const snap = await tx.get(ref);
         if (!snap.exists) throw Error('Player profile not found.');
-        const data = snap.data() || {}, currentDay = dayAt(Date.now());
+        const data = snap.data() || {}, stamp = data.advent2026ServerTime;
+        if (!stamp || typeof stamp.toMillis !== 'function' || stamp.toMillis() !== synced.clock.time) throw Error('Server time changed. Please try again.');
+        const now = serverNow(synced.clock);
         const previous = data.advent2026Claimed || {};
-        if (currentDay < day || currentDay > 25) throw Error('This box is not available today.');
+        if (dayAt(now) !== day || dayAt(now + synced.clock.uncertainty) !== day) throw Error('This box can only be opened on its own day.');
         if (previous[day]) throw Error('This box has already been opened.');
         const reward = rewards[day - 1];
         const nextClaimed = { ...previous, [day]: true };
@@ -11641,33 +11671,45 @@
         playGameSound('chest');
         loadBackpackData(); updateGameHUD();
       }
-    } catch (error) { showToast('Could not open box: ' + error.message); }
-    finally { busy = false; render(); }
+    } catch (error) { if (auth.currentUser && auth.currentUser.uid === user.uid) showToast('Could not open box: ' + error.message); }
+    finally { busy = false; if (modal.style.display === 'flex' && serverClock) render(); }
   }
   window.openAdventCalendar = async function () {
     const user = auth.currentUser;
     if (!user || !user.emailVerified || accountSetupInProgress) { showToast('Verify your email and log in first.'); openModal('modal-account'); return; }
     openModal('modal-advent');
     if (modal.style.display !== 'flex') return;
+    const load = ++calendarLoad;
+    clearInterval(timer); timer = null; serverClock = null;
+    status.textContent = 'Checking Firebase server time…';
     grid.textContent = 'Loading calendar…';
     try {
       const ref = db.collection('jugadores').doc(user.uid);
-      const snap = await ref.get();
-      if (!auth.currentUser || auth.currentUser.uid !== user.uid || modal.style.display !== 'flex') return;
-      if (!snap.exists) throw Error('Player profile not found.');
-      const data = snap.data() || {};
+      const synced = await syncServerClock(ref);
+      if (load !== calendarLoad || !auth.currentUser || auth.currentUser.uid !== user.uid || modal.style.display !== 'flex') return;
+      const data = synced.snap.data() || {};
       claimed = { ...(data.advent2026Claimed || {}) };
       if (adventAchievementChanges(data).unlocked.length) {
         const result = await reconcileAdventAchievements(ref);
-        if (!auth.currentUser || auth.currentUser.uid !== user.uid || modal.style.display !== 'flex') return;
+        if (load !== calendarLoad || !auth.currentUser || auth.currentUser.uid !== user.uid || modal.style.display !== 'flex') return;
         claimed = { ...result.claimed };
         notifyChristmasAchievements(result.unlocked);
       }
+      serverClock = synced.clock;
       lastDay = null;
-      clearInterval(timer); updateClock(); timer = setInterval(updateClock, 1000);
-    } catch (error) { grid.textContent = 'Could not load the calendar.'; showToast(error.message); }
+      updateClock(); timer = setInterval(updateClock, 1000);
+    } catch (error) {
+      if (load === calendarLoad && auth.currentUser && auth.currentUser.uid === user.uid && modal.style.display === 'flex') {
+        status.textContent = 'Server time unavailable.';
+        grid.textContent = 'Connect to Firebase to load the calendar.';
+        showToast(error.message);
+      }
+    }
   };
-  window.closeAdventCalendar = function () { modal.style.display = 'none'; clearInterval(timer); timer = null; };
+  window.closeAdventCalendar = function () { modal.style.display = 'none'; calendarLoad++; serverClock = null; clearInterval(timer); timer = null; };
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && modal.style.display === 'flex' && !busy) window.openAdventCalendar();
+  });
   const snow = document.getElementById('advent-snow');
   for (let i = 0; i < 64; i++) {
     const flake = document.createElement('span');
