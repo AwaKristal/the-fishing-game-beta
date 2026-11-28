@@ -1306,8 +1306,8 @@
       </form>
 
       <form id="form-register" onsubmit="handleRegister(event)" style="display:none;" autocomplete="off">
-        <input type="text" style="display:none" name="prevent_autofill_user">
-        <input type="password" style="display:none" name="prevent_autofill_pass">
+        <input type="text" style="display:none" name="prevent_autofill_user" autocomplete="off">
+        <input type="password" style="display:none" name="prevent_autofill_pass" autocomplete="off">
         
         <div class="form-group">
           <label>Username</label>
@@ -1319,7 +1319,7 @@
         </div>
         <div class="form-group">
           <label>Password</label>
-          <input type="password" id="reg-password" autocomplete="new-password" name="new-password" required minlength="6">
+          <input type="password" id="reg-password" autocomplete="off" name="new-password" required minlength="6">
         </div>
         <div class="form-group">
           <label>Bio / Description</label>
@@ -1327,7 +1327,7 @@
         </div>
         <div class="form-group">
           <label>Profile Picture (Max 1MB)</label>
-          <input type="file" id="reg-avatar" accept="image/*">
+          <input type="file" id="reg-avatar" accept="image/*" autocomplete="off">
         </div>
         <div class="form-group">
           <div id="recaptcha-register"></div>
@@ -1406,7 +1406,7 @@
         </div>
         <div class="form-group">
           <label>Change Account Email</label>
-          <input type="email" id="profile-edit-email" placeholder="New email address..." autocomplete="email">
+          <input type="email" id="profile-edit-email" placeholder="New email address..." autocomplete="off">
           <small style="color:#64748b;">Firebase will send a verification link to the new address.</small>
         </div>
         <div class="form-group">
@@ -1419,7 +1419,7 @@
         </div>
         <div class="form-group">
           <label>Change Profile Picture (Max 1MB)</label>
-          <input type="file" id="profile-edit-avatar" accept="image/*">
+          <input type="file" id="profile-edit-avatar" accept="image/*" autocomplete="off">
         </div>
         <button type="button" class="modal-action-btn" onclick="updateProfileData()">Save Changes</button>
       </div>
@@ -1505,7 +1505,6 @@
       <h3 style="margin-top:0;">Select a Fish for Tank</h3>
       <p style="font-size:0.85rem; color:#64748b;">Choose a fish from your inventory:</p>
       <div id="select-fish-list" style="max-height: 240px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; margin-bottom: 10px;"></div>
-      <button id="place-sandcastle-in-tank-btn" type="button" class="modal-action-btn" style="background:#8e44ad;margin-bottom:10px" onclick="openTankCosmeticPicker()">Place Cosmetic</button>
       <button type="button" class="modal-action-btn" style="background: #e74c3c;" onclick="removeFishFromShelf()">Remove Tank / Fish</button>
     </div>
   </div>
@@ -1575,12 +1574,12 @@
         <div style="border:1px solid #cbd5e1;border-radius:10px;padding:12px;">
           <h3 style="margin:0 0 8px;font-size:1rem;">Add to your offer</h3>
           <label style="display:block;font-size:.82rem;margin-bottom:4px;">Item</label>
-          <select id="trade-item-select" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;"></select>
+          <select id="trade-item-select" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;" autocomplete="off"></select>
           <label style="display:block;font-size:.82rem;margin-bottom:4px;">Quantity</label>
-          <input id="trade-item-quantity" type="number" min="1" step="1" value="1" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:10px;">
+          <input id="trade-item-quantity" type="number" min="1" step="1" value="1" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:10px;" autocomplete="off">
           <button type="button" class="modal-action-btn" style="background:#2563eb;" onclick="addTradeItemToOffer()">Add item</button>
           <label style="display:block;font-size:.82rem;margin:12px 0 4px;">Coins to offer</label>
-          <input id="trade-coins-offer" type="number" min="0" step="1" value="0" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;">
+          <input id="trade-coins-offer" type="number" min="0" step="1" value="0" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;" autocomplete="off">
           <button type="button" class="modal-action-btn" style="background:#0f766e;" onclick="saveTradeCoinsOffer()">Update Coins offer</button>
           <button type="button" class="modal-action-btn" style="background:#64748b;margin-top:8px;" onclick="clearMyTradeOffer()">Clear my offer</button>
         </div>
@@ -1769,7 +1768,7 @@
       <section id="achievements-limited-section" style="display:none;">
         <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;">
           <h3 style="margin:0;">Limited</h3>
-          <select id="achievements-limited-category" onchange="switchLimitedAchievementCategory(this.value)" style="padding:8px;font-weight:bold;max-width:65%;">
+          <select id="achievements-limited-category" onchange="switchLimitedAchievementCategory(this.value)" style="padding:8px;font-weight:bold;max-width:65%;" autocomplete="off">
             <option value="thanksgiving-2026">Thanksgiving 2026</option>
             <option value="christmas-2026">Christmas 2026</option>
           </select>
@@ -1814,14 +1813,14 @@
     <div class="modal-card" style="max-width:390px;" role="dialog" aria-modal="true" aria-labelledby="admin-passcode-setup-title">
       <h2 id="admin-passcode-setup-title">Create your Admin Passcode</h2>
       <p style="color:#64748b;font-size:.9rem;">Create or change your Admin Passcode. It will be saved in your Firebase player profile so you can view it later from your own profile. The salted hash is also retained for verification.</p>
-      <form onsubmit="saveInitialAdminPasscode(event)">
+      <form onsubmit="saveInitialAdminPasscode(event)" autocomplete="off">
         <div class="form-group">
           <label for="admin-passcode-new">New passcode</label>
-          <div style="display:flex;gap:8px;align-items:center;"><input id="admin-passcode-new" type="password" minlength="8" autocomplete="new-password" required style="flex:1;"><button type="button" class="passcode-visibility-btn" onclick="togglePasscodeVisibility('admin-passcode-new',this)">Show</button></div>
+          <div style="display:flex;gap:8px;align-items:center;"><input id="admin-passcode-new" type="password" minlength="8" autocomplete="off" required style="flex:1;"><button type="button" class="passcode-visibility-btn" onclick="togglePasscodeVisibility('admin-passcode-new',this)">Show</button></div>
         </div>
         <div class="form-group">
           <label for="admin-passcode-confirm">Confirm passcode</label>
-          <div style="display:flex;gap:8px;align-items:center;"><input id="admin-passcode-confirm" type="password" minlength="8" autocomplete="new-password" required style="flex:1;"><button type="button" class="passcode-visibility-btn" onclick="togglePasscodeVisibility('admin-passcode-confirm',this)">Show</button></div>
+          <div style="display:flex;gap:8px;align-items:center;"><input id="admin-passcode-confirm" type="password" minlength="8" autocomplete="off" required style="flex:1;"><button type="button" class="passcode-visibility-btn" onclick="togglePasscodeVisibility('admin-passcode-confirm',this)">Show</button></div>
         </div>
         <p id="admin-passcode-setup-error" role="alert" style="display:none;color:#c0392b;"></p>
         <button type="submit" class="modal-action-btn">Save Passcode</button>
@@ -1832,7 +1831,7 @@
   <div id="modal-admin-passcode" class="modal-overlay" style="z-index:1050;">
     <div class="modal-card" style="max-width:380px;" role="dialog" aria-modal="true" aria-labelledby="admin-passcode-title">
       <h2 id="admin-passcode-title">Admin Access</h2>
-      <form onsubmit="submitAdminPasscode(event)">
+      <form onsubmit="submitAdminPasscode(event)" autocomplete="off">
         <div class="form-group">
           <label for="admin-passcode-input">Pass code</label>
           <div style="display:flex;gap:8px;align-items:center;"><input id="admin-passcode-input" type="password" autocomplete="off" required style="flex:1;"><button type="button" class="passcode-visibility-btn" onclick="togglePasscodeVisibility('admin-passcode-input',this)">Show</button></div>
@@ -1887,8 +1886,8 @@
 
       <div class="form-group">
         <label>Tank Type</label>
-        <input type="text" id="adminTankType" list="adminTankTypeSuggestions" placeholder="Choose or type a tank name (Mini Tank or Rocky Tank)" autocomplete="off" value="" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white;">
-        <datalist id="adminTankTypeSuggestions"><option value="Mini Tank"></option><option value="Rocky Tank"></option></datalist>
+        <input type="text" id="adminTankType" list="adminTankTypeSuggestions" placeholder="Choose or type a tank name..." autocomplete="off" value="" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white;">
+        <datalist id="adminTankTypeSuggestions"><option value="Mini Tank"></option><option value="Rocky Tank"></option><option value="Festive Tank"></option></datalist>
         <label style="margin-top:8px;display:block;">Tank Amount</label>
         <input type="number" id="adminTanksAmount" placeholder="Tanks amount" value="1" min="1" autocomplete="off">
       </div>
@@ -1918,7 +1917,7 @@
         <label>Give Bait (e.g. Worm Bait or Mini Tuna Cube)</label>
         <div style="display:flex; gap:8px;">
           <input type="text" id="adminBaitName" list="adminBaitTypes" placeholder="Choose or type a bait name..." autocomplete="off" style="flex:2;">
-          <datalist id="adminBaitTypes"><option value="Worm Bait"></option><option value="Mini Tuna Cube"></option><option value="Mini Tung Cube"></option></datalist>
+          <datalist id="adminBaitTypes"><option value="Worm Bait"></option><option value="Mini Tuna Cube"></option><option value="Mini Tung Cube"></option><option value="Candy Cane"></option></datalist>
           <input type="number" id="adminBaitQty" placeholder="Qty" value="1" min="1" autocomplete="off" style="flex:1;">
         </div>
       </div>
@@ -1997,14 +1996,14 @@
         <p style="font-size:.82rem;color:#64748b;margin:0 0 10px;">Choose Fish, Bait, Fish Food, Cosmetic, Tank or Pearls. Enter the exact item name for items; for Pearls just set the amount.</p>
         <div id="adminPromoRewardRows">
           <div class="promo-reward-row" style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
-            <select class="promo-reward-type" aria-label="Reward category" onchange="syncPromoRewardRow(this)" style="flex:1;min-width:105px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white;">
+            <select class="promo-reward-type" aria-label="Reward category" onchange="syncPromoRewardRow(this)" style="flex:1;min-width:105px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white;" autocomplete="off">
               <option value="fish">Fish</option>
               <option value="bait">Bait</option>
               <option value="food">Fish Food</option>
               <option value="cosmetic">Cosmetic</option><option value="tank">Tank</option><option value="pearls">Pearls</option>
             </select>
-            <input class="promo-reward-name" type="text" placeholder="Exact item name (e.g. Clam)" aria-label="Exact item name" style="flex:2;min-width:145px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;">
-            <input class="promo-reward-qty" type="number" min="1" step="1" value="1" aria-label="Reward quantity" style="width:75px;min-width:65px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;">
+            <input class="promo-reward-name" type="text" placeholder="Exact item name (e.g. Clam)" aria-label="Exact item name" style="flex:2;min-width:145px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;" autocomplete="off">
+            <input class="promo-reward-qty" type="number" min="1" step="1" value="1" aria-label="Reward quantity" style="width:75px;min-width:65px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;" autocomplete="off">
             <button type="button" aria-label="Remove reward" onclick="this.closest('.promo-reward-row').remove()" style="border:0;border-radius:8px;background:#fee2e2;color:#b91c1c;padding:9px 12px;font-weight:700;">×</button>
           </div>
         </div>
@@ -2030,7 +2029,7 @@
       </div>
       <div class="form-group">
         <label>Image (Max 1MB)</label>
-        <input type="file" id="newsImage" accept="image/*">
+        <input type="file" id="newsImage" accept="image/*" autocomplete="off">
       </div>
       <button type="button" class="modal-action-btn" onclick="adminPostNews()">Publish News</button>
     </div>
@@ -2378,14 +2377,14 @@
     const adminTankSuggestions = document.getElementById('adminTankTypeSuggestions');
     if (adminTankSuggestions) {
       adminTankSuggestions.innerHTML = '';
-      const tankNames = [...new Set(['Mini Tank', 'Rocky Tank', ...(window.TANK_TYPES || []).map(t => t.name)])];
+      const tankNames = [...new Set(['Mini Tank', 'Rocky Tank', 'Festive Tank', ...(window.TANK_TYPES || []).map(t => t.name)])];
       tankNames.forEach(name => { const option = document.createElement('option'); option.value = name; adminTankSuggestions.appendChild(option); });
     }
     // Baits support both typing and picking from the same native suggestion list.
     const adminBaitSuggestions = document.getElementById('adminBaitTypes');
     if (adminBaitSuggestions) {
       adminBaitSuggestions.innerHTML = '';
-      ['Worm Bait', 'Mini Tuna Cube', 'Mini Tung Cube'].forEach(name => { const option = document.createElement('option'); option.value = name; adminBaitSuggestions.appendChild(option); });
+      ['Worm Bait', 'Mini Tuna Cube', 'Mini Tung Cube', 'Candy Cane'].forEach(name => { const option = document.createElement('option'); option.value = name; adminBaitSuggestions.appendChild(option); });
     }
 
     window.getFishCookedValue = function(baseValue, cooking) {
@@ -4593,8 +4592,9 @@
 
     // Tank catalog: add future tank types here (id, display name, Firestore counter field, image).
     window.TANK_TYPES = [
-      { id: 'mini', name: 'Mini Tank', field: 'miniTanksCount', img: 'https://i.postimg.cc/DZs0wKSx/tanque-mini.png', desc: 'A compact glass home for one fish, ready to brighten any aquarium shelf.' },
-      { id: 'rocky', name: 'Rocky Tank', field: 'rockyTanksCount', img: 'https://i.postimg.cc/CLntQ0cL/Tanque-piedroso.png', desc: 'A rugged tank with a rocky look, crafted to give one fish a distinctive home.' }
+      { id: 'mini', name: 'Mini Tank', field: 'miniTanksCount', img: 'https://i.postimg.cc/DZs0wKSx/tanque-mini.png', desc: 'A cozy glass home where one fish can make the whole aquarium feel alive.' },
+      { id: 'rocky', name: 'Rocky Tank', field: 'rockyTanksCount', img: 'https://i.postimg.cc/CLntQ0cL/Tanque-piedroso.png', desc: 'A rugged rocky hideaway for one fish, shaped by the feel of a hidden ocean cove.' },
+      { id: 'festive', name: 'Festive Tank', field: 'festiveTanksCount', img: 'https://i.postimg.cc/ZRJyn4qd/festive-tank.png', desc: 'A little winter wonderland beneath the glass, glowing with Christmas colors and seasonal magic.' }
     ];
     function getTankType(typeId) {
       const types = window.TANK_TYPES || [];
@@ -4744,8 +4744,6 @@
         listEl.innerHTML = '<p style="color:#64748b; text-align:center; margin:10px 0; grid-column:1/-1;">No fish available to place. All your raw fish are already displayed in your Aquarium.</p>';
       }
 
-      const decoBtn=document.getElementById('place-sandcastle-in-tank-btn');
-      if(decoBtn){const data=playerData||{};const room=`room_${currentAquariumRoomIndex}`;const arr=(data.aquariumCosmeticsMap||{})[room]||[];const placedCosmetic=arr[selectedShelfIndex]||null;decoBtn.textContent=placedCosmetic?'Remove/Change Cosmetic':'Place Cosmetic';decoBtn.disabled=false;}
       document.getElementById('modal-select-fish').style.display = 'flex';
     }
 
@@ -6643,12 +6641,12 @@
       row.className = 'promo-reward-row';
       row.style.cssText = 'display:flex;gap:8px;align-items:center;margin-bottom:8px;';
       row.innerHTML = `
-        <select class="promo-reward-type" style="flex:2;min-width:0;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white;">
+        <select class="promo-reward-type" style="flex:2;min-width:0;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white;" autocomplete="off">
           <option value="worm">Worm Bait</option>
           <option value="cube">Mini Tuna Cube</option>
           <option value="cosmetic">Cosmetic</option><option value="tank">Tank</option><option value="pearls">Pearls</option>
         </select>
-        <input class="promo-reward-qty" type="number" min="1" step="1" value="1" aria-label="Reward quantity" style="flex:1;min-width:65px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;">
+        <input class="promo-reward-qty" type="number" min="1" step="1" value="1" aria-label="Reward quantity" style="flex:1;min-width:65px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;" autocomplete="off">
         <button type="button" aria-label="Remove reward" onclick="this.closest('.promo-reward-row').remove()" style="border:0;border-radius:8px;background:#fee2e2;color:#b91c1c;padding:9px 12px;font-weight:700;">×</button>`;
       wrap.appendChild(row);
     }
@@ -7085,7 +7083,7 @@
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <div style="flex:1;min-width:120px">
         <label style="font-size:.8rem;font-weight:bold">Category</label>
-        <select id="offer-kind" class="rebuild-field" style="margin:2px 0" onchange="refreshOfferItems()">
+        <select id="offer-kind" class="rebuild-field" style="margin:2px 0" onchange="refreshOfferItems()" autocomplete="off">
           <option value="fish">Fish</option>
           <option value="cosmetic">Cosmetics</option>
           <option value="bait">Baits</option>
@@ -7095,11 +7093,11 @@
       </div>
       <div style="flex:2;min-width:160px">
         <label style="font-size:.8rem;font-weight:bold">Select Item</label>
-        <select id="offer-item" class="rebuild-field" style="margin:2px 0" onchange="onOfferItemSelectChange()"></select>
+        <select id="offer-item" class="rebuild-field" style="margin:2px 0" onchange="onOfferItemSelectChange()" autocomplete="off"></select>
       </div>
       <div style="flex:0 0 80px">
         <label style="font-size:.8rem;font-weight:bold">Qty</label>
-        <input id="offer-quantity" class="rebuild-field" style="margin:2px 0" type="number" min="1" value="1">
+        <input id="offer-quantity" class="rebuild-field" style="margin:2px 0" type="number" min="1" value="1" autocomplete="off">
       </div>
     </div>
     <button type="button" class="rebuild-btn alt" style="width:100%;margin:8px 0 0" onclick="addOfferBundleItem()">+ Add Item to Bundle</button>
@@ -7115,11 +7113,11 @@
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <div style="flex:2;min-width:160px">
       <label style="font-size:.8rem;font-weight:bold">Offer Title / Note (Optional)</label>
-      <input id="offer-title" class="rebuild-field" type="text" maxlength="40" placeholder="e.g. Rare Shark + Cooked Tuna Pack!" oninput="previewOffer()">
+      <input id="offer-title" class="rebuild-field" type="text" maxlength="40" placeholder="e.g. Rare Shark + Cooked Tuna Pack!" oninput="previewOffer()" autocomplete="off">
     </div>
     <div style="flex:1;min-width:120px">
       <label style="font-size:.8rem;font-weight:bold">Total Price (Coins)</label>
-      <input id="offer-price" class="rebuild-field" type="number" min="1" value="50" oninput="previewOffer()">
+      <input id="offer-price" class="rebuild-field" type="number" min="1" value="50" oninput="previewOffer()" autocomplete="off">
     </div>
   </div>
 
@@ -7132,7 +7130,7 @@
       <div id="modal-fish-foods-inventory" class="rebuild-modal"><div class="rebuild-card" role="dialog" aria-modal="true" aria-labelledby="fish-foods-inventory-title"><button class="rebuild-btn red" style="float:right" onclick="closeRebuildModal('modal-fish-foods-inventory')">Close</button><h2 id="fish-foods-inventory-title">Fish Foods</h2><div id="fish-foods-inventory-list" class="rebuild-grid"></div></div></div>
       <div id="modal-tank-cosmetic-picker" class="rebuild-modal" style="z-index:4200"><div class="rebuild-card" style="max-width:390px"><button class="rebuild-btn red" style="float:right" onclick="closeRebuildModal('modal-tank-cosmetic-picker')">Close</button><h3>Select a Cosmetic</h3><p style="color:#64748b;font-size:.88rem">Choose a decoration from your cosmetic inventory to place in this tank.</p><div id="tank-cosmetic-options" class="rebuild-grid"></div></div></div>
       <div id="toast-confirm-overlay" class="toast-confirm-overlay" style="display:none"><div class="toast-confirm-card"><div id="toast-confirm-message"></div><div class="toast-confirm-actions"><button type="button" class="rebuild-btn alt" onclick="resolveToastConfirm(false)">Cancel</button><button type="button" class="rebuild-btn red" onclick="resolveToastConfirm(true)">Confirm</button></div></div></div>
-      <div id="toast-prompt-overlay" class="toast-confirm-overlay" style="display:none"><div class="toast-confirm-card"><div id="toast-prompt-message"></div><input id="toast-prompt-input" class="toast-prompt-input" type="number" min="1" step="1" value="1"><div class="toast-confirm-actions"><button type="button" class="rebuild-btn alt" onclick="resolveToastPrompt(null)">Cancel</button><button type="button" class="rebuild-btn" onclick="resolveToastPrompt(document.getElementById('toast-prompt-input').value)">Continue</button></div></div></div>`;
+      <div id="toast-prompt-overlay" class="toast-confirm-overlay" style="display:none"><div class="toast-confirm-card"><div id="toast-prompt-message"></div><input id="toast-prompt-input" class="toast-prompt-input" type="number" min="1" step="1" value="1" autocomplete="off"><div class="toast-confirm-actions"><button type="button" class="rebuild-btn alt" onclick="resolveToastPrompt(null)">Cancel</button><button type="button" class="rebuild-btn" onclick="resolveToastPrompt(document.getElementById('toast-prompt-input').value)">Continue</button></div></div></div>`;
     while (host.firstElementChild) document.body.appendChild(host.firstElementChild);
     const grillFish=document.getElementById('grill-fish-image'),grillStage=document.getElementById('grill-fish-stage');
     let dragGrill=false,dragStart=null,dragMoved=false,dragOffset={x:0,y:0};
@@ -7214,7 +7212,7 @@
     // Admin delivery controls. Existing admin identity check remains in force.
     const admin = document.querySelector('#modal-admin .modal-card');
     const promoFish=document.getElementById('adminPromoFish');
-    if(promoFish&&!document.getElementById('adminPromoMiniCubes')){const fields=document.createElement('div');fields.innerHTML=`<div class="form-group"><label>Give Bait (Optional - type exact bait name)</label><input id="adminPromoBaitName" class="rebuild-field" type="text" placeholder="e.g. Worm Bait or Mini Tuna Cube"></div><div class="form-group"><label>Bait Quantity</label><input id="adminPromoBaitQty" class="rebuild-field" type="number" min="0" value="0"></div><div class="form-group"><label>Give Cosmetic (Optional - type exact cosmetic name)</label><input id="adminPromoCosmetic" class="rebuild-field" type="text" placeholder="e.g. Sandcastle"></div><div class="form-group"><label>Cosmetic Quantity</label><input id="adminPromoCosmeticQty" class="rebuild-field" type="number" min="0" value="0"></div>`;promoFish.parentElement.insertAdjacentElement('afterend',fields);}
+    if(promoFish&&!document.getElementById('adminPromoMiniCubes')){const fields=document.createElement('div');fields.innerHTML=`<div class="form-group"><label>Give Bait (Optional - type exact bait name)</label><input id="adminPromoBaitName" class="rebuild-field" type="text" placeholder="e.g. Worm Bait or Mini Tuna Cube" autocomplete="off"></div><div class="form-group"><label>Bait Quantity</label><input id="adminPromoBaitQty" class="rebuild-field" type="number" min="0" value="0" autocomplete="off"></div><div class="form-group"><label>Give Cosmetic (Optional - type exact cosmetic name)</label><input id="adminPromoCosmetic" class="rebuild-field" type="text" placeholder="e.g. Sandcastle" autocomplete="off"></div><div class="form-group"><label>Cosmetic Quantity</label><input id="adminPromoCosmeticQty" class="rebuild-field" type="number" min="0" value="0" autocomplete="off"></div>`;promoFish.parentElement.insertAdjacentElement('afterend',fields);}
     if (admin && !document.getElementById('admin-give-rebuild')) {
       const sec=document.createElement('section'); sec.id='admin-give-rebuild'; sec.style.cssText='border:1px solid #cbd5e1;padding:10px;border-radius:9px;margin:12px 0';
       const overview=document.getElementById('admin-user-stats-box');const extra=document.getElementById('admin-stat-rebuild-items');if(extra)extra.remove();
@@ -7451,18 +7449,18 @@
   // Register future Mini Tank-compatible cosmetics here; placement and the achievement share this catalog.
   const TANK_PLACEABLE_COSMETICS = { Sandcastle: IMG.sandcastle, Verity: IMG.verity, Palm: 'https://i.postimg.cc/wjJ0TV58/palm.png', 'Orange-chinned parakeet': 'https://i.postimg.cc/rF7fkb42/parakeet.png', 'Christmas Tree': 'https://i.postimg.cc/6pyddWwk/christmastree.png', 'Santa Sled': 'https://i.postimg.cc/CxzjjhYX/santatrineo.png' };
   const COSMETIC_DESCRIPTIONS = {
-    Sandcastle: 'A tiny sandy castle that brings a seaside adventure to your fish’s home.',
-    Verity: 'A charming decoration that adds a little personality to your aquarium.',
-    Palm: 'A tropical palm that brings a breezy island atmosphere to your tank.',
-    'Orange-chinned parakeet': 'A colorful little visitor that perches on the outside of your aquarium glass.',
-    'Christmas Tree': 'A festive tree that brings Christmas cheer to your aquarium.',
-    'Santa Sled': 'A festive sled floating above the sand in your aquarium.'
+    Sandcastle: 'A tiny seaside castle that brings a forgotten kingdom to your aquarium floor.',
+    Verity: 'A mysterious centerpiece that gives your aquarium a story of its own.',
+    Palm: 'A tropical palm that brings the warmth of a sunny island to your aquarium.',
+    'Orange-chinned parakeet': 'A colorful parakeet perched by the glass, curious about the world beneath the waves.',
+    'Christmas Tree': 'A festive Christmas tree full of lights, ready to brighten your aquarium on Christmas Day.',
+    'Santa Sled': 'A tiny Santa sleigh bringing a little winter magic to your underwater world.'
   };
   const BAIT_DESCRIPTIONS = {
-    'Worm Bait': 'A classic wriggly lure that lowers common catches and boosts rarer fish.',
-    'Mini Tuna Cube': 'A bite-sized tuna cube prepared by Bob to lure fish on your next cast.',
-    'Mini Tung Cube': 'Its just a Mini Tuna Cub- wait... What is this?',
-    'Candy Cane': 'A festive bait with a 0.08% chance to catch a bonus Santa Fish without changing ordinary catches.'
+    'Worm Bait': 'A lively natural lure that helps catch a fish’s attention.',
+    'Mini Tuna Cube': 'Bob’s bite-sized tuna treat, packed with ocean flavor for a tempting cast.',
+    'Mini Tung Cube': 'A strange twist on Bob’s tuna cube, with details that hint at something unusual.',
+    'Candy Cane': 'A peppermint-sweet holiday lure that gives eligible catches a 0.08% chance to find a Santa Fish.'
   };
   const isTankPlaceableCosmetic = name => Object.prototype.hasOwnProperty.call(TANK_PLACEABLE_COSMETICS, name);
   async function openTanksInventory(){
@@ -7517,9 +7515,9 @@
       const available=Object.entries(inv).filter(([name,count])=>isTankPlaceableCosmetic(name)&&(Number(count)||0)>0);
       let html=available.map(([name,count])=>{
         const img=TANK_PLACEABLE_COSMETICS[name];
-        return `<div class="rebuild-item"><img src="${esc(img)}" alt="${esc(name)}"><strong>${esc(name)}</strong><p>${esc(COSMETIC_DESCRIPTIONS[name])}</p><p>Owned: ${count}</p><button class="rebuild-btn" onclick="selectTankCosmetic('${esc(name)}')">Place</button></div>`;
+        return `<div class="rebuild-item"><img src="${esc(img)}" alt="${esc(name)}"><strong>${esc(name)}</strong><p>Owned: ${count}</p><button class="rebuild-btn" onclick="selectTankCosmetic('${esc(name)}')">Place</button></div>`;
       }).join('');
-      if(placed)html+=`<div class="rebuild-item">${TANK_PLACEABLE_COSMETICS[placed]?`<img src="${esc(TANK_PLACEABLE_COSMETICS[placed])}" alt="${esc(placed)}">`:''}<strong>${esc(placed)}</strong><p>${esc(COSMETIC_DESCRIPTIONS[placed]||'')}</p><p>Currently placed in this tank</p><button class="rebuild-btn red" onclick="removeSelectedTankCosmetic()">Remove</button></div>`;
+      if(placed)html+=`<div class="rebuild-item">${TANK_PLACEABLE_COSMETICS[placed]?`<img src="${esc(TANK_PLACEABLE_COSMETICS[placed])}" alt="${esc(placed)}">`:''}<strong>${esc(placed)}</strong><p>Currently placed in this tank</p><button class="rebuild-btn red" onclick="removeSelectedTankCosmetic()">Remove</button></div>`;
       options.innerHTML=html||'<p>You do not own any cosmetics yet.</p>';
       document.getElementById('modal-tank-cosmetic-picker').style.display='flex';
     }catch(e){showToast('Could not load cosmetics: '+e.message);}
@@ -8121,9 +8119,9 @@
     const wrap=document.getElementById('adminPromoRewardRows');if(!wrap)return;
     const row=document.createElement('div');row.className='promo-reward-row';
     row.style.cssText='display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap;';
-    row.innerHTML=`<select class="promo-reward-type" aria-label="Reward category" onchange="syncPromoRewardRow(this)" style="flex:1;min-width:105px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white;"><option value="fish">Fish</option><option value="bait">Bait</option><option value="food">Fish Food</option><option value="cosmetic">Cosmetic</option><option value="tank">Tank</option><option value="pearls">Pearls</option></select>
-      <input class="promo-reward-name" type="text" placeholder="Exact item name" aria-label="Exact item name" style="flex:2;min-width:145px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;">
-      <input class="promo-reward-qty" type="number" min="1" step="1" value="1" aria-label="Reward quantity" style="width:75px;min-width:65px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;">
+    row.innerHTML=`<select class="promo-reward-type" aria-label="Reward category" onchange="syncPromoRewardRow(this)" style="flex:1;min-width:105px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white;" autocomplete="off"><option value="fish">Fish</option><option value="bait">Bait</option><option value="food">Fish Food</option><option value="cosmetic">Cosmetic</option><option value="tank">Tank</option><option value="pearls">Pearls</option></select>
+      <input class="promo-reward-name" type="text" placeholder="Exact item name" aria-label="Exact item name" style="flex:2;min-width:145px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;" autocomplete="off">
+      <input class="promo-reward-qty" type="number" min="1" step="1" value="1" aria-label="Reward quantity" style="width:75px;min-width:65px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;" autocomplete="off">
       <button type="button" aria-label="Remove reward" onclick="this.closest('.promo-reward-row').remove()" style="border:0;border-radius:8px;background:#fee2e2;color:#b91c1c;padding:9px 12px;font-weight:700;">×</button>`;
     wrap.appendChild(row);
   };
@@ -8321,8 +8319,8 @@
         const snap=await tx.get(ref);if(!snap.exists)throw Error('Player profile not found.');
         const d=snap.data()||{},u={};
         if(kind==='bait'){
-          const key=/^worm bait$/i.test(name)?'wormBaitsCount':/^mini tuna cube$/i.test(name)?'miniTunaCubesCount':/^mini tung cube$/i.test(name)?'miniTungCubesCount':null;
-          if(!key)throw Error('Unknown bait. Use Worm Bait, Mini Tuna Cube, or Mini Tung Cube.');
+          const key=/^worm bait$/i.test(name)?'wormBaitsCount':/^mini tuna cube$/i.test(name)?'miniTunaCubesCount':/^mini tung cube$/i.test(name)?'miniTungCubesCount':/^candy cane$/i.test(name)?'candyCanesCount':null;
+          if(!key)throw Error('Unknown bait. Use Worm Bait, Mini Tuna Cube, Mini Tung Cube, or Candy Cane.');
           u[key]=(d[key]||0)+qty;
         }else{
           if(/^mini tung cube$/i.test(name))throw Error('Mini Tung Cube is bait, not a cosmetic.');
@@ -8347,8 +8345,8 @@
         const snap=await tx.get(ref);if(!snap.exists)throw Error('Player profile not found.');
         const d=snap.data()||{},u={};
         if(kind==='bait'){
-          const key=/^worm bait$/i.test(name)?'wormBaitsCount':/^mini tuna cube$/i.test(name)?'miniTunaCubesCount':/^mini tung cube$/i.test(name)?'miniTungCubesCount':null;
-          if(!key)throw Error('Unknown bait. Use Worm Bait, Mini Tuna Cube, or Mini Tung Cube.');
+          const key=/^worm bait$/i.test(name)?'wormBaitsCount':/^mini tuna cube$/i.test(name)?'miniTunaCubesCount':/^mini tung cube$/i.test(name)?'miniTungCubesCount':/^candy cane$/i.test(name)?'candyCanesCount':null;
+          if(!key)throw Error('Unknown bait. Use Worm Bait, Mini Tuna Cube, Mini Tung Cube, or Candy Cane.');
           u[key]=(d[key]||0)+1;
         }else{if(/^mini tung cube$/i.test(name))throw Error('Mini Tung Cube is bait, not a cosmetic.');const inv={...(d.cosmeticsInventory||{})};inv[name]=(inv[name]||0)+1;u.cosmeticsInventory=inv;}
         tx.update(ref,u);
@@ -8744,11 +8742,18 @@
   const CLIPPY_IMG='https://i.postimg.cc/DzFvDR2r/clippy.png';
   const WORKSHOP_BG='https://i.postimg.cc/BQPyV3mn/clippy-workshop.png';
   const ROCKY_IMG='https://i.postimg.cc/CLntQ0cL/Tanque-piedroso.png';
+  // Seasonal availability is checked with absolute Unix timestamps (milliseconds).
+  // 2026-12-01 00:00 GMT+6 = 2026-11-30 18:00 UTC.
+  // 2027-01-01 00:00 GMT+6 = 2026-12-31 18:00 UTC.
+  const CHRISTMAS_START = Date.UTC(2026,10,30,18,0,0);
+  const CHRISTMAS_END = Date.UTC(2026,11,31,18,0,0);
   const workshopRecipes=[
-    {name:'Rocky Tank',img:ROCKY_IMG,desc:'Crafting exchange',cost:'100 Pearls + 1 Mini Tank',pearls:100,minutes:10},
-    {name:'Candy Cane',img:'https://i.postimg.cc/4N8677Cq/candy-cane.png',desc:'A festive bait for your next fishing trip.',cost:'50 Pearls + 1 Worm Bait',pearls:50,minutes:5},
-    {name:'Christmas Ball',img:'https://i.postimg.cc/wB5cBW9J/christmasball.png',desc:'Festive fish food that restores up to 35% happiness.',cost:'250 Pearls + 1 unplaced Flag Fish',pearls:250,minutes:5}
+    {name:'Rocky Tank',img:ROCKY_IMG,desc:'A rugged rocky hideaway for one fish, shaped by the feel of a hidden ocean cove.',cost:'100 Pearls + 1 Mini Tank',pearls:100,minutes:10},
+    {name:'Candy Cane',img:'https://i.postimg.cc/4N8677Cq/candy-cane.png',desc:'A peppermint-sweet holiday lure that gives eligible catches a 0.08% chance to find a Santa Fish.',cost:'50 Pearls + 1 Worm Bait',pearls:50,minutes:5,seasonal:true},
+    {name:'Christmas Ball',img:'https://i.postimg.cc/wB5cBW9J/christmasball.png',desc:'A sparkling Christmas treat that restores up to 35% fish happiness.',cost:'250 Pearls + 1 unplaced Flag Fish',pearls:250,minutes:5,seasonal:true},
+    {name:'Festive Tank',img:'https://i.postimg.cc/ZRJyn4qd/festive-tank.png',desc:'A little winter wonderland beneath the glass, glowing with Christmas colors and seasonal magic.',cost:'250 Pearls + 3 Candy Canes',pearls:250,minutes:5,seasonal:true}
   ];
+  function isChristmasWorkshopActive(now=Date.now()){return now>=CHRISTMAS_START&&now<CHRISTMAS_END;}
   const $=id=>document.getElementById(id);
   let clippyStep=0, clippyUnlocked=false, workshopPage=0, chosenTankType='mini', clippyClickHandler=null;
   const clippyLines=[
@@ -8866,19 +8871,39 @@
   function renderClippyShop(d){
     workshopData=d;
     $('clippy-workshop-pearls').textContent=Number(d.pearls||0);
-    const recipe=workshopRecipes[workshopPage],pending=d.rockyTankCrafting||null;
-    const isCurrent=!!pending&&pending.item===recipe.name,readyAt=isCurrent?Number(pending.readyAt||0):0;
-    const remaining=isCurrent?Math.max(0,readyAt-Date.now()):0;
+    const pending=d.rockyTankCrafting||null;
+    const activeSeason=isChristmasWorkshopActive();
+    // Keep Rocky Tank first at all times. Seasonal recipes stay completely hidden
+    // until the opening timestamp, and disappear at the closing timestamp.
+    // A recipe already being crafted remains visible so it can still be claimed.
+    const visibleRecipes=workshopRecipes.filter(r=>!r.seasonal||activeSeason||(pending&&pending.item===r.name));
     const disabled='disabled style="opacity:.55;cursor:not-allowed"';
-    $('clippy-workshop-items').innerHTML=`<div class="clippy-shop-item"><img src="${recipe.img}" alt="${recipe.name}"><div class="details"><strong style="font-size:1.05rem">${recipe.name}</strong><p style="margin:6px 0;color:#64748b">${recipe.desc}</p><p style="margin:6px 0">${recipe.cost}</p>${isCurrent?`<div class="clippy-countdown" id="rocky-craft-status">${remaining>0?'Ready in '+formatWorkshopTime(remaining):'Your '+recipe.name+' is ready!'}</div><button id="clippy-claim-button" onclick="claimClippyItem(${workshopPage})" ${remaining>0?disabled:''}>Claim ${recipe.name}</button>`:pending?`<div class="clippy-countdown">Another item is being crafted. Visit its page to claim it.</div><button ${disabled}>Craft ${recipe.name}</button>`:`<button onclick="craftClippyItem(${workshopPage})">Craft ${recipe.name} (${recipe.minutes} minutes)</button>`}</div></div>`;
-    $('clippy-page-label').textContent=`Page ${workshopPage+1} / ${workshopRecipes.length}`;
+    $('clippy-workshop-items').innerHTML=visibleRecipes.map(recipe=>{
+      const index=workshopRecipes.indexOf(recipe);
+      const isCurrent=!!pending&&pending.item===recipe.name;
+      const readyAt=isCurrent?Number(pending.readyAt||0):0;
+      const remaining=isCurrent?Math.max(0,readyAt-Date.now()):0;
+      return `<div class="clippy-shop-item"><img src="${recipe.img}" alt="${recipe.name}"><div class="details"><strong style="font-size:1.05rem">${recipe.name}</strong><p style="margin:6px 0">${recipe.cost}</p>${isCurrent?`<div class="clippy-countdown" id="rocky-craft-status">${remaining>0?'Ready in '+formatWorkshopTime(remaining):'Your '+recipe.name+' is ready!'}</div><button id="clippy-claim-button" onclick="claimClippyItem(${index})" ${remaining>0?disabled:''}>Claim ${recipe.name}</button>`:pending?`<div class="clippy-countdown">Another item is being crafted. Visit its item to claim it.</div><button ${disabled}>Craft ${recipe.name}</button>`:`<button onclick="craftClippyItem(${index})">Craft ${recipe.name} (${recipe.minutes} minutes)</button>`}</div></div>`;
+    }).join('');
+    $('clippy-page-label').textContent='Page 1 / 1';
+    const pageControls=$('clippy-page-label')?.parentElement;
+    if(pageControls)pageControls.style.display='none';
     if(workshopCountdownTimer){clearInterval(workshopCountdownTimer);workshopCountdownTimer=null;}
-    if(isCurrent&&remaining>0){workshopCountdownTimer=setInterval(()=>{const left=Math.max(0,readyAt-Date.now()),el=$('rocky-craft-status'),b=$('clippy-claim-button');if(el)el.textContent=left>0?'Ready in '+formatWorkshopTime(left):'Your '+recipe.name+' is ready!';if(b){b.disabled=left>0;b.style.opacity=left>0?'.55':'1';b.style.cursor=left>0?'not-allowed':'pointer';}if(left<=0&&workshopCountdownTimer){clearInterval(workshopCountdownTimer);workshopCountdownTimer=null;}},1000);}
+    if(pending&&visibleRecipes.some(r=>r.name===pending.item)&&Number(pending.readyAt||0)>Date.now()){
+      const readyAt=Number(pending.readyAt);
+      workshopCountdownTimer=setInterval(()=>{
+        const left=Math.max(0,readyAt-Date.now()),el=$('rocky-craft-status'),b=$('clippy-claim-button');
+        if(el)el.textContent=left>0?'Ready in '+formatWorkshopTime(left):'Your '+pending.item+' is ready!';
+        if(b){b.disabled=left>0;b.style.opacity=left>0?'.55':'1';b.style.cursor=left>0?'not-allowed':'pointer';}
+        if(left<=0&&workshopCountdownTimer){clearInterval(workshopCountdownTimer);workshopCountdownTimer=null;}
+      },1000);
+    }
   }
-  window.openClippyWorkshop=async function(){try{const d=await getData();if(!d.clippyWorkshopUnlocked&&Number(d.pearls||0)<250&&!d.rockyTankCrafting){clippyUnlocked=false;clippyWorkshopClick();return;}clippyUnlocked=true;const current=workshopRecipes.findIndex(r=>r.name===(d.rockyTankCrafting||{}).item);workshopPage=current<0?0:current;renderClippyShop(d);$('clippy-workshop-modal').style.display='flex';}catch(e){showToast(e.message);}};
+  window.openClippyWorkshop=async function(){try{const d=await getData();if(!d.clippyWorkshopUnlocked&&Number(d.pearls||0)<250&&!d.rockyTankCrafting){clippyUnlocked=false;clippyWorkshopClick();return;}clippyUnlocked=true;workshopPage=0;renderClippyShop(d);$('clippy-workshop-modal').style.display='flex';}catch(e){showToast(e.message);}};
   window.changeClippyPage=delta=>{workshopPage=(workshopPage+delta+workshopRecipes.length)%workshopRecipes.length;if(workshopData)renderClippyShop(workshopData);};
   window.craftClippyItem=async function(index){
     const recipe=workshopRecipes[index];if(!recipe)return;
+    if(recipe.seasonal&&!isChristmasWorkshopActive()){showToast('This Christmas item is not available right now.');return;}
     try{
       const ref=playerDoc(),uid=auth.currentUser.uid;
       const listings=recipe.name==='Christmas Ball'?await db.collection('marketListings').where('sellerUid','==',uid).get():null;
@@ -8895,6 +8920,9 @@
         }else if(recipe.name==='Candy Cane'){
           if(Number(d.wormBaitsCount||0)<1)throw Error('You need 1 Worm Bait.');
           updates.wormBaitsCount=Number(d.wormBaitsCount)-1;
+        }else if(recipe.name==='Festive Tank'){
+          if(Number(d.candyCanesCount||0)<3)throw Error('You need 3 Candy Canes.');
+          updates.candyCanesCount=Number(d.candyCanesCount)-3;
         }else{
           const reserved=new Set();let legacyReserved=0;
           const currentListings=await Promise.all(listingRefs.map(listingRef=>tx.get(listingRef)));
@@ -8926,6 +8954,7 @@
         const achievements={...(d.achievements||{})};unlocked=!achievements.clippyExchange;achievements.clippyExchange=true;
         const updates={rockyTankCrafting:firebase.firestore.FieldValue.delete(),achievements};
         if(recipe.name==='Rocky Tank')updates.rockyTanksCount=Number(d.rockyTanksCount||0)+1;
+        else if(recipe.name==='Festive Tank')updates.festiveTanksCount=Number(d.festiveTanksCount||0)+1;
         else if(recipe.name==='Candy Cane')updates.candyCanesCount=Number(d.candyCanesCount||0)+1;
         else{const foods=window.getFishFoodCounts(d);foods['Christmas Ball']=(Number(foods['Christmas Ball'])||0)+1;updates.fishTools=foods;updates.fishFoodCount=Object.values(foods).reduce((sum,n)=>sum+(Number(n)||0),0);}
         tx.update(ref,updates);
@@ -9320,7 +9349,7 @@
       feedsPerPurchase: 3,
       usesPerPack: 3,
       happiness: 20,
-      desc: 'A balanced meal that keeps any fish happy.'
+      desc: 'A simple everyday meal that keeps your fish happy and well-fed.'
     },
     {
       id: 'tiny-cheese',
@@ -9328,7 +9357,7 @@
       img: 'https://i.postimg.cc/Xv2LHYrP/cheese.png',
       usesPerPack: 1,
       happiness: 50,
-      desc: 'A cheesy treat from Sir. Squeaksalot that he had hidden.'
+      desc: 'A cheesy little treat from Sir Squeaksalot’s very secret stash.'
     },
     {
       id: 'algae',
@@ -9338,7 +9367,7 @@
       feedsPerPurchase: 3,
       usesPerPack: 3,
       happiness: 35,
-      desc: 'A fresh snack brought from the bottom.'
+      desc: 'A fresh green bite straight from the underwater garden.'
     },
     {
       id: 'christmas-ball',
@@ -9346,7 +9375,7 @@
       img: 'https://i.postimg.cc/wB5cBW9J/christmasball.png',
       usesPerPack: 1,
       happiness: 35,
-      desc: 'A festive fish food that restores up to 35% happiness when eaten.'
+      desc: 'A sparkling Christmas treat that restores up to 35% fish happiness.'
     },
     {
       id: 'well-cooked-turkey',
@@ -9354,7 +9383,7 @@
       img: 'https://i.postimg.cc/7Y1WdwmS/turkey-cooked.png',
       usesPerPack: 1,
       happiness: 50,
-      desc: 'Never thought fishes ate this.'
+      desc: 'A hearty cooked turkey feast for a fish with a very big appetite.'
     }
   ];
   window.FISH_FOOD_TYPES = FISH_FOOD_TYPES;
@@ -9659,7 +9688,7 @@
           <label for="tf-music-volume">Volume</label>
           <span id="tf-music-volume-value">90%</span>
         </div>
-        <input type="range" id="tf-music-volume" min="0" max="100" step="1" value="90" aria-label="Music volume">
+        <input type="range" id="tf-music-volume" min="0" max="100" step="1" value="90" aria-label="Music volume" autocomplete="off">
       </div>
       <p id="tf-music-status" role="status"></p>
       <button type="button" id="tf-music-off">Turn Music Off</button>
@@ -10750,6 +10779,7 @@
           <div class="fm-stat"><span>Status</span><strong id="tf-fish-status">—</strong></div>
         </div>
         <button type="button" class="fm-close-btn" style="background:#64748b;margin-bottom:8px;display:none;" id="tf-fish-manage">Change / Remove Fish</button>
+        <button type="button" class="fm-close-btn" style="background:#8e44ad;margin-bottom:8px;display:none;" id="tf-fish-cosmetic">Place Cosmetic</button>
         <button type="button" class="fm-close-btn" id="tf-fish-close-btn">Close</button>
       </div>`;
     document.body.appendChild(overlay);
@@ -10837,6 +10867,14 @@
     manage.onclick = () => {
       hideFishMenu();
       if (typeof originalHandleShelfClick === 'function') originalHandleShelfClick(index);
+    };
+    const cosmetic = menu.querySelector('#tf-fish-cosmetic');
+    cosmetic.style.display = AQ.owner ? 'block' : 'none';
+    cosmetic.textContent = 'Place Cosmetic';
+    cosmetic.onclick = () => {
+      selectedShelfIndex = index;
+      hideFishMenu();
+      openTankCosmeticPicker();
     };
 
     const save = menu.querySelector('#tf-fish-name-save');
@@ -11547,11 +11585,11 @@
   const rewards = [
     ['coins',50], ['wormBaitsCount',2], ['pearls',50], ['candyCanesCount',1], ['miniTunaCubesCount',1],
     ['food',1], ['cosmetic','Christmas Tree'], ['coins',250], ['pearls',75], ['candyCanesCount',2],
-    ['wormBaitsCount',3], ['food',1], ['coins',400], ['miniTunaCubesCount',2], ['pearls',100],
+    ['wormBaitsCount',3], ['food',1], ['coins',400], ['bundle', [['miniTunaCubesCount',2], ['tank','Festive Tank']]], ['pearls',100],
     ['candyCanesCount',2], ['food',2], ['coins',500], ['wormBaitsCount',4], ['pearls',150],
-    ['miniTunaCubesCount',2], ['food',2], ['candyCanesCount',3], ['pearls',250], ['cosmetic','Santa Sled']
+    ['miniTunaCubesCount',2], ['food',2], ['candyCanesCount',3], ['pearls',250], ['bundle', [['cosmetic','Santa Sled'], ['tank','Festive Tank']]]
   ];
-  const labels = { coins:'Coins', wormBaitsCount:'Worm Bait', pearls:'Pearls', candyCanesCount:'Candy Cane', miniTunaCubesCount:'Mini Tuna Cube', food:'Christmas Ball' };
+  const labels = { coins:'Coins', wormBaitsCount:'Worm Bait', pearls:'Pearls', candyCanesCount:'Candy Cane', miniTunaCubesCount:'Mini Tuna Cube', food:'Christmas Ball', tank:'Festive Tank' };
   const modal = document.getElementById('modal-advent');
   const grid = document.getElementById('advent-grid');
   const status = document.getElementById('advent-status');
@@ -11586,7 +11624,7 @@
     } finally { clearTimeout(timeout); }
   }
   function rewardLabel(reward) {
-    return reward[0] === 'cosmetic' ? reward[1] : `${reward[1]} ${labels[reward[0]]}`;
+    return reward[0] === 'bundle' ? reward[1].map(item => item[1]).join(' + ') : reward[0] === 'cosmetic' || reward[0] === 'tank' ? reward[1] : `${reward[1]} ${labels[reward[0]]}`;
   }
   function render() {
     const day = serverClock ? dayAt(serverNow()) : 0;
@@ -11648,18 +11686,25 @@
         const nextClaimed = { ...previous, [day]: true };
         const progress = adventAchievementChanges(data, nextClaimed);
         const updates = { advent2026Claimed: nextClaimed, ...progress.updates };
-        if (reward[0] === 'cosmetic') {
-          const inventory = { ...(data.cosmeticsInventory || {}) };
-          inventory[reward[1]] = (Number(inventory[reward[1]]) || 0) + 1;
-          updates.cosmeticsInventory = inventory;
-        } else if (reward[0] === 'food') {
-          const foods = window.getFishFoodCounts(data);
-          foods['Christmas Ball'] = (Number(foods['Christmas Ball']) || 0) + reward[1];
-          updates.fishTools = foods;
-          updates.fishFoodCount = Object.values(foods).reduce((sum, count) => sum + (Number(count) || 0), 0);
-        } else {
-          updates[reward[0]] = (Number(data[reward[0]]) || 0) + reward[1];
-          if (reward[0] === 'pearls') updates.totalPearlsEarned = (Number(data.totalPearlsEarned) || 0) + reward[1];
+        const rewardItems = reward[0] === 'bundle' ? reward[1] : [reward];
+        const cosmeticInventory = { ...(data.cosmeticsInventory || {}) };
+        const fishFoods = window.getFishFoodCounts(data);
+        for (const item of rewardItems) {
+          if (item[0] === 'cosmetic') {
+            cosmeticInventory[item[1]] = (Number(cosmeticInventory[item[1]]) || 0) + 1;
+            updates.cosmeticsInventory = cosmeticInventory;
+          } else if (item[0] === 'tank') {
+            const tank = (window.TANK_TYPES || []).find(entry => entry.name === item[1]);
+            if (!tank) throw Error('This tank reward is not available.');
+            updates[tank.field] = (Number(data[tank.field]) || 0) + 1;
+          } else if (item[0] === 'food') {
+            fishFoods['Christmas Ball'] = (Number(fishFoods['Christmas Ball']) || 0) + item[1];
+            updates.fishTools = fishFoods;
+            updates.fishFoodCount = Object.values(fishFoods).reduce((sum, count) => sum + (Number(count) || 0), 0);
+          } else {
+            updates[item[0]] = (Number(data[item[0]]) || 0) + item[1];
+            if (item[0] === 'pearls') updates.totalPearlsEarned = (Number(data.totalPearlsEarned) || 0) + item[1];
+          }
         }
         tx.update(ref, updates);
         return progress.unlocked;
