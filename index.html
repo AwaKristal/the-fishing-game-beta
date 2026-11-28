@@ -6417,10 +6417,34 @@
     }
     async function adminRemoveOwnedTank(type){
       const username=document.getElementById('adminTargetUsername').value.trim();
-      const amount=Math.max(1,parseInt(document.getElementById('adminTanksAmount').value,10)||1);
-      const tank=getTankType(type);
+      const tank=(window.TANK_TYPES||[]).find(t=>t.id===type);
       if(!username)return showToast('Select a target username first.');
-      try{const uid=await getUidByUsername(username);if(!uid)throw Error('User not found.');const ref=db.collection('jugadores').doc(uid);await db.runTransaction(async tx=>{const snap=await tx.get(ref);if(!snap.exists)throw Error('Player profile not found.');const d=snap.data()||{},current=Math.max(0,Number(d[tank.field])||0);if(current<=0)throw Error('The user has none of this tank in their backpack.');tx.update(ref,{[tank.field]:Math.max(0,current-amount)});});showToast(`${tank.name}(s) removed from ${username}.`);loadTargetUserInventoryForAdmin();}catch(e){showToast('Could not remove tank: '+e.message);}
+      if(!tank)return showToast('Unknown tank type.');
+      try{
+        const uid=await getUidByUsername(username);
+        if(!uid)throw Error('User not found.');
+        const ref=db.collection('jugadores').doc(uid);
+        const before=await ref.get();
+        if(!before.exists)throw Error('Player profile not found.');
+        const available=Math.max(0,Number(before.data()[tank.field])||0);
+        if(available<=0)throw Error('The user has none of this tank in their backpack.');
+        const raw=await showToastPrompt(`How many "${tank.name}" should be removed from ${username}? (Max: ${available})`,'1');
+        if(raw===null)return;
+        const amount=Number(raw);
+        if(!Number.isSafeInteger(amount)||amount<=0||amount>available){
+          showToast(`Enter a whole number between 1 and ${available}.`);
+          return;
+        }
+        await db.runTransaction(async tx=>{
+          const snap=await tx.get(ref);
+          if(!snap.exists)throw Error('Player profile not found.');
+          const current=Math.max(0,Number((snap.data()||{})[tank.field])||0);
+          if(amount>current)throw Error(`Only ${current} ${tank.name}(s) remain in the backpack.`);
+          tx.update(ref,{[tank.field]:current-amount});
+        });
+        showToast(`${amount} ${tank.name}(s) removed from ${username}.`);
+        loadTargetUserInventoryForAdmin();
+      }catch(e){showToast('Could not remove tank: '+e.message);}
     }
     window.adminRemoveOwnedTank=adminRemoveOwnedTank;
 
@@ -8257,8 +8281,9 @@
       const baits=[
         {name:'Worm Bait',count:d.wormBaitsCount||0},
         {name:'Mini Tuna Cube',count:d.miniTunaCubesCount||0},
-        {name:'Mini Tung Cube',count:d.miniTungCubesCount||0}
-      ].filter(b=>b.count>0);
+        {name:'Mini Tung Cube',count:d.miniTungCubesCount||0},
+        {name:'Candy Cane',count:d.candyCanesCount||0}
+      ].filter(b=>Number(b.count)>0);
       baitsEl.innerHTML=baits.length?baits.map(b=>`
         <div style="display:flex;justify-content:space-between;align-items:center;background:#ffffff;padding:6px 10px;border-radius:6px;margin-bottom:5px;border:1px solid #cbd5e1;">
           <span style="font-size:0.85rem;"><strong>${esc(b.name)}</strong> (x${b.count})</span>
@@ -8291,11 +8316,16 @@
         const snap=await tx.get(ref);if(!snap.exists)throw Error('Player not found.');
         const d=snap.data()||{},u={};
         if(kind==='bait'){
-          const key=/^worm bait$/i.test(name)?'wormBaitsCount':/^mini tung cube$/i.test(name)?'miniTungCubesCount':'miniTunaCubesCount';
-          u[key]=Math.max(0,(d[key]||0)-qty);
+          const key=/^worm bait$/i.test(name)?'wormBaitsCount':/^mini tuna cube$/i.test(name)?'miniTunaCubesCount':/^mini tung cube$/i.test(name)?'miniTungCubesCount':/^candy cane$/i.test(name)?'candyCanesCount':null;
+          if(!key)throw Error('Unknown bait type.');
+          const current=Math.max(0,Number(d[key])||0);
+          if(qty>current)throw Error(`Only ${current} ${name}(s) remain.`);
+          u[key]=current-qty;
         }else{
           const inv={...(d.cosmeticsInventory||{})};
-          inv[name]=Math.max(0,(inv[name]||0)-qty);
+          const current=Math.max(0,Number(inv[name])||0);
+          if(qty>current)throw Error(`Only ${current} ${name}(s) remain.`);
+          inv[name]=current-qty;
           u.cosmeticsInventory=inv;
         }
         tx.update(ref,u);
