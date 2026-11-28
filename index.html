@@ -2362,7 +2362,7 @@
       { name: "Frog", value:58, rarity: "Epic", desc: "A lively amphibian with strong hind legs, made for hopping between water and land.", img: "https://i.postimg.cc/TwhMzGf2/frog.png", creatureType: "sand" },
       { name: "Flying Fish", value:180, rarity: "Legendary", desc: "A remarkable ocean fish that launches itself above the waves and glides through the air with its wing-like fins.", img: "https://i.postimg.cc/4dnkDZsy/flying-fish.png", specialAbility: "glide" },
       { name: "Devil Fish", value:861, rarity: "Divine", desc: "A mysterious deep-sea creature with an ominous presence, rarely seen beneath the darkest waters.", img: "https://i.postimg.cc/RFq5k940/devil-fish.png" },
-      { name: "Santa Fish", value:1100, rarity: "Divine", isLimited: true, limitedCategory: "Christmas 2026", desc: "A festive visitor from the winter seas, rarely attracted by Candy Cane bait.", img: "https://i.postimg.cc/CLvGBByQ/santa-fish.png" },
+      { name: "Santa Fish", value:1100, rarity: "Christmas 2026", isLimited: true, limitedCategory: "Christmas 2026", desc: "A festive visitor from the winter seas, rarely attracted by Candy Cane bait.", img: "https://i.postimg.cc/CLvGBByQ/santa-fish.png" },
       { name: "Legacy Fish", value:4500, rarity: "Legacy", isLimited: true, desc: "A mysterious fish from ancient and divine waters.", img: "https://i.postimg.cc/J79pfZXs/legacy-fish.png" },
       { name: "Goldfish Snack", value:6500, rarity: "Secret", isLimited: true, desc: "A mysterious secret snack fish, no one knows where it came from.", img: "https://i.postimg.cc/MGHNZD3K/goldfishsnack.png" }
     ];
@@ -3845,6 +3845,7 @@
       else if (fish.rarity === "Divine") badge.style.background = "#f1c40f";
       else if (fish.rarity === "Legacy") badge.style.background = "#8e44ad";
       else if (fish.rarity === "Secret") badge.style.background = "#d35400";
+      else if (fish.rarity === "Christmas 2026") badge.style.background = "#c0392b";
       else badge.style.background = "#27ae60";
 
       document.getElementById('index-counter').innerText = `${currentIndexFish + 1} / ${filteredFishes.length}`;
@@ -7479,7 +7480,7 @@
     'Worm Bait': 'A lively natural lure that helps catch a fish’s attention.',
     'Mini Tuna Cube': 'Bob’s bite-sized tuna treat, packed with ocean flavor for a tempting cast.',
     'Mini Tung Cube': 'A strange twist on Bob’s tuna cube, with details that hint at something unusual.',
-    'Candy Cane': 'A peppermint-sweet holiday lure that gives eligible catches a 0.08% chance to find a Santa Fish.'
+    'Candy Cane': 'A curved peppermint candy with red-and-white stripes and a festive twisted wrapper.'
   };
   const isTankPlaceableCosmetic = name => Object.prototype.hasOwnProperty.call(TANK_PLACEABLE_COSMETICS, name);
   async function openTanksInventory(){
@@ -8791,7 +8792,7 @@
   const CHRISTMAS_END = Date.UTC(2026,11,31,18,0,0);
   const workshopRecipes=[
     {name:'Rocky Tank',img:ROCKY_IMG,desc:'A rugged rocky hideaway for one fish, shaped by the feel of a hidden ocean cove.',cost:'100 Pearls + 1 Mini Tank',pearls:100,minutes:10},
-    {name:'Candy Cane',img:'https://i.postimg.cc/4N8677Cq/candy-cane.png',desc:'A peppermint-sweet holiday lure that gives eligible catches a 0.08% chance to find a Santa Fish.',cost:'50 Pearls + 1 Worm Bait',pearls:50,minutes:5,seasonal:true},
+    {name:'Candy Cane',img:'https://i.postimg.cc/4N8677Cq/candy-cane.png',desc:'A curved peppermint candy with red-and-white stripes and a festive twisted wrapper.',cost:'50 Pearls + 1 Worm Bait',pearls:50,minutes:5,seasonal:true},
     {name:'Christmas Ball',img:'https://i.postimg.cc/wB5cBW9J/christmasball.png',desc:'A sparkling Christmas treat that restores up to 35% fish happiness.',cost:'250 Pearls + 1 unplaced Flag Fish',pearls:250,minutes:5,seasonal:true},
     {name:'Festive Tank',img:'https://i.postimg.cc/ZRJyn4qd/festive-tank.png',desc:'A little winter wonderland beneath the glass, glowing with Christmas colors and seasonal magic.',cost:'250 Pearls + 3 Candy Canes',pearls:250,minutes:5,seasonal:true}
   ];
@@ -11666,7 +11667,13 @@
     } finally { clearTimeout(timeout); }
   }
   function rewardLabel(reward) {
-    return reward[0] === 'bundle' ? reward[1].map(item => item[1]).join(' + ') : reward[0] === 'cosmetic' || reward[0] === 'tank' ? reward[1] : `${reward[1]} ${labels[reward[0]]}`;
+    if (reward[0] === 'bundle') {
+      return reward[1].map(item => {
+        const [type, value] = item;
+        return type === 'cosmetic' || type === 'tank' ? value : `${value} ${labels[type] || type}`;
+      }).join(' + ');
+    }
+    return reward[0] === 'cosmetic' || reward[0] === 'tank' ? reward[1] : `${reward[1]} ${labels[reward[0]]}`;
   }
   function render() {
     const day = serverClock ? dayAt(serverNow()) : 0;
