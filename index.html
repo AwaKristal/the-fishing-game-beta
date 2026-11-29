@@ -2362,6 +2362,7 @@
       { name: "Frog", value:58, rarity: "Epic", desc: "A lively amphibian with strong hind legs, made for hopping between water and land.", img: "https://i.postimg.cc/TwhMzGf2/frog.png", creatureType: "sand" },
       { name: "Flying Fish", value:180, rarity: "Legendary", desc: "A remarkable ocean fish that launches itself above the waves and glides through the air with its wing-like fins.", img: "https://i.postimg.cc/4dnkDZsy/flying-fish.png", specialAbility: "glide" },
       { name: "Devil Fish", value:861, rarity: "Divine", desc: "A mysterious deep-sea creature with an ominous presence, rarely seen beneath the darkest waters.", img: "https://i.postimg.cc/RFq5k940/devil-fish.png" },
+      { name: "Reindeer Fish", value:1100, rarity: "Christmas 2026", isLimited: true, limitedCategory: "Christmas 2026", tradable: false, desc: "A festive reindeer fish from the winter seas, attracted by Candy Cane bait.", img: "https://i.postimg.cc/j2tHhbvr/reindeer-fish.png" },
       { name: "Santa Fish", value:1100, rarity: "Christmas 2026", isLimited: true, limitedCategory: "Christmas 2026", desc: "A festive visitor from the winter seas, rarely attracted by Candy Cane bait.", img: "https://i.postimg.cc/CLvGBByQ/santa-fish.png" },
       { name: "Legacy Fish", value:4500, rarity: "Legacy", isLimited: true, desc: "A mysterious fish from ancient and divine waters.", img: "https://i.postimg.cc/J79pfZXs/legacy-fish.png" },
       { name: "Goldfish Snack", value:6500, rarity: "Secret", isLimited: true, desc: "A mysterious secret snack fish, no one knows where it came from.", img: "https://i.postimg.cc/MGHNZD3K/goldfishsnack.png" }
@@ -3149,6 +3150,7 @@
         const opts=[{value:'',label:'Choose an item...'}];
         const fishGroups={};
         getUnplacedFishes(d).forEach(f=>{
+          if(ALLOWED_FISH_TYPES.find(meta=>meta.name===f.name)?.tradable===false)return;
           const cooking=f.cooking?`${f.cooking.side1}/${f.cooking.side2}`:'raw';
           const key=`${f.name}::${cooking}`;
           (fishGroups[key]||(fishGroups[key]={name:f.name,cooking,total:0})).total++;
@@ -3186,6 +3188,7 @@
         if(!Number.isSafeInteger(quantity)||quantity<1) throw Error('Enter a valid quantity.');
         const inv=(await db.collection('jugadores').doc(auth.currentUser.uid).get()).data()||{};
         if(item.kind==='fish'){
+          if(ALLOWED_FISH_TYPES.find(f=>f.name===item.name)?.tradable===false)throw Error(`${item.name} cannot be traded.`);
           const available=getUnplacedFishes(inv).filter(f=>f.name===item.name&&(f.cooking?`${f.cooking.side1}/${f.cooking.side2}`:'raw')===item.cooking).length;
           if(available<quantity) throw Error('Not enough unplaced fish. Fish displayed in your Aquarium cannot be traded.');
         }
@@ -3258,6 +3261,7 @@
               const q=Number(it.quantity);
               if(!Number.isSafeInteger(q)||q<1)throw Error('Invalid item quantity.');
               if(it.kind==='fish'){
+                if(ALLOWED_FISH_TYPES.find(f=>f.name===it.name)?.tradable===false)throw Error(`${it.name} cannot be traded.`);
                 for(let n=0;n<q;n++){
                   const eligible=getUnplacedFishes(src,out.fishes).filter(f=>f.name===it.name&&(f.cooking?`${f.cooking.side1}/${f.cooking.side2}`:'raw')===(it.cooking||'raw'));
                   if(!eligible.length)throw Error('Fish inventory changed or the fish is placed in your Aquarium.');
@@ -5242,6 +5246,7 @@
       const caughtFish = pendingCaughtFish;
       const baitWasUsed = usedBaitThisCast;
       const bonusSanta = success && caughtFish && usedBaitType === 'candy' && Math.random() < 0.0008;
+      const bonusReindeer = success && caughtFish && usedBaitType === 'candy' && Math.random() < 0.0042;
       pendingCaughtFish = null;
       usedBaitThisCast = false;
       usedBaitType = '';
@@ -5256,6 +5261,7 @@
           const currentFishes = data.fishes || [];
 
           const catches = [{ id: 'fish-' + Date.now() + '-' + Math.random().toString(36).slice(2,8), name: caughtFish.name, timestamp: new Date().toISOString() }];
+          if (bonusReindeer) catches.push({ id: 'fish-' + Date.now() + '-' + Math.random().toString(36).slice(2,8), name: 'Reindeer Fish', timestamp: new Date().toISOString() });
           if (bonusSanta) catches.push({ id: 'fish-' + Date.now() + '-' + Math.random().toString(36).slice(2,8), name: 'Santa Fish', timestamp: new Date().toISOString() });
           if (bonusSanta) {
             const unlocked = await db.runTransaction(async tx => {
@@ -5271,14 +5277,17 @@
           } else {
             await playerRef.update({ fishes: firebase.firestore.FieldValue.arrayUnion(...catches) });
           }
-          await awardPlayerXP((caughtFish.rarity === 'Divine' ? 30 : 10) + (bonusSanta ? 30 : 0), 'catch', {fish:catches.length, divine:(caughtFish.rarity === 'Divine' ? 1 : 0) + (bonusSanta ? 1 : 0)});
+          await awardPlayerXP((caughtFish.rarity === 'Divine' ? 30 : 10) + (bonusSanta ? 30 : 0) + (bonusReindeer ? 10 : 0), 'catch', {fish:catches.length, divine:(caughtFish.rarity === 'Divine' ? 1 : 0) + (bonusSanta ? 1 : 0)});
 
           if (session === castSession) {
             triggerCaughtFishPopup(caughtFish);
             playGameSound('catch');
           }
-          showToast(bonusSanta ? `You caught a ${caughtFish.name} (${caughtFish.rarity}) and a bonus Santa Fish!` : `You caught a ${caughtFish.name} (${caughtFish.rarity})!`, baitWasUsed);
-          if (bonusSanta && session === castSession) setTimeout(() => triggerCaughtFishPopup(ALLOWED_FISH_TYPES.find(f => f.name === 'Santa Fish')), 2900);
+          const bonusNames = catches.slice(1).map(f => f.name);
+          showToast(bonusNames.length ? `You caught a ${caughtFish.name} (${caughtFish.rarity}) and a bonus ${bonusNames.join(' and ')}!` : `You caught a ${caughtFish.name} (${caughtFish.rarity})!`, baitWasUsed);
+          bonusNames.forEach((name, index) => setTimeout(() => {
+            if (session === castSession) triggerCaughtFishPopup(ALLOWED_FISH_TYPES.find(f => f.name === name));
+          }, 2900 * (index + 1)));
           updateGameHUD();
           checkAchievements(currentFishes.length + catches.length, false, baitWasUsed, caughtFish.rarity === 'Divine' || !!bonusSanta);
         } catch (err) {
@@ -8590,18 +8599,19 @@
 <script>
 (function () {
   const motionTimers = new Map();
+  const santaSledImage = 'https://i.postimg.cc/kGqQymwm/santa-fishv2.png';
   const rand = (min, max) => min + Math.random() * (max - min);
 
   function stopOne(img) {
     const timer = motionTimers.get(img);
     if (timer) clearInterval(timer);
     motionTimers.delete(img);
+    if (img.alt === 'Santa Fish' && img.src === santaSledImage) img.src = ALLOWED_FISH_TYPES.find(f => f.name === img.alt).img;
   }
 
   const previousStop = window.stopFishAnimations;
   window.stopFishAnimations = function () {
-    motionTimers.forEach(timer => clearInterval(timer));
-    motionTimers.clear();
+    motionTimers.forEach((timer, img) => stopOne(img));
     if (typeof previousStop === 'function') previousStop();
   };
 
@@ -8613,6 +8623,8 @@
 
     const tankViewport = img.parentElement;
     const name = img.alt || '';
+    const isSanta = name === 'Santa Fish';
+    const santaNormalImage = isSanta ? img.src : '';
     const isSandCreature = name === 'Clam' || name === 'Sea Urchin' || name === 'Sponge';
     const isJelly = name === 'Jellyfish';
     const isTurtle = name === 'Turtle';
@@ -8672,6 +8684,8 @@
       let choiceIn = Math.floor(rand(18, 75));
       let pause = 0;
       let burst = 0;
+      let santaBoostUntil = 0;
+      let nextSantaBoost = isSanta ? Date.now() + rand(5000, 12000) : 0;
       let facing = vx >= 0 ? 1 : -1;
 
       const paint = () => {
@@ -8695,6 +8709,11 @@
         // Fish food mode: steer toward the nearest food dot and eat it.
         const feeding = window.FishFeeding && window.FishFeeding.targetFor(img, x + b.iw / 2, y + b.ih / 2);
         if (feeding) {
+          if (santaBoostUntil) {
+            santaBoostUntil = 0;
+            img.src = santaNormalImage;
+            nextSantaBoost = Date.now() + rand(5000, 12000);
+          }
           const dx = feeding.x - (x + b.iw / 2);
           const dy = feeding.y - (y + b.ih / 2);
           const dist = Math.hypot(dx, dy) || 1;
@@ -8712,11 +8731,24 @@
           return;
         }
 
-        if (pause > 0) {
+        if (isSanta) {
+          const now = Date.now();
+          if (santaBoostUntil && now >= santaBoostUntil) {
+            santaBoostUntil = 0;
+            img.src = santaNormalImage;
+            nextSantaBoost = now + rand(5000, 12000);
+          } else if (!santaBoostUntil && now >= nextSantaBoost) {
+            santaBoostUntil = now + 2000;
+            img.src = santaSledImage;
+            pause = 0;
+          }
+        }
+
+        if (pause > 0 && !santaBoostUntil) {
           pause--;
         } else {
-          choiceIn--;
-          if (choiceIn <= 0) {
+          if (!santaBoostUntil) choiceIn--;
+          if (choiceIn <= 0 && !santaBoostUntil) {
             const angle = isSandCreature
               ? (Math.random() < 0.5 ? 0 : Math.PI)
               : rand(-Math.PI, Math.PI);
@@ -8741,8 +8773,10 @@
           }
 
           if (burst > 0) burst--;
-          x += vx;
-          if (!isSandCreature) y += vy;
+          const boostSpeed = santaBoostUntil ? 3 : 1;
+          const horizontalSpeed = santaBoostUntil && Math.abs(vx) < 0.35 ? (vx < 0 ? -0.35 : 0.35) : vx;
+          x += horizontalSpeed * boostSpeed;
+          if (!isSandCreature) y += vy * boostSpeed;
           if (isJelly) y += Math.sin(Date.now() / 480 + shelfIndex) * 0.12;
         }
 
