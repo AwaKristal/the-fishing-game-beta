@@ -3850,7 +3850,7 @@
       else if (fish.rarity === "Divine") badge.style.background = "#f1c40f";
       else if (fish.rarity === "Legacy") badge.style.background = "#8e44ad";
       else if (fish.rarity === "Secret") badge.style.background = "#d35400";
-      else if (fish.rarity === "Christmas 2026") badge.style.background = "#c0392b";
+      else if (fish.rarity === "Christmas 2026") badge.style.background = "#27ae60";
       else badge.style.background = "#27ae60";
 
       document.getElementById('index-counter').innerText = `${currentIndexFish + 1} / ${filteredFishes.length}`;
@@ -10879,7 +10879,8 @@
     Mythic: ['#e74c3c', '#fff'],
     Divine: ['#f1c40f', '#3b2f00'],
     Legacy: ['#7f8c8d', '#fff'],
-    Secret: ['#111827', '#fff']
+    Secret: ['#111827', '#fff'],
+    'Christmas 2026': ['#27ae60', '#fff']
   };
 
   async function openFishMenu(index) {
